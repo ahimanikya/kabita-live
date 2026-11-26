@@ -1,6 +1,6 @@
 {
   "date": "2026-11-27",
-  "status": "approved_preparing_release",
+  "status": "published_verified",
   "approval": "Go ahead and publish this fix. Keep the December edition as a private draft.",
   "approver": "Ahimanikya Satapathy",
   "base": "541609574a8b6e6ba2122cb926cf34344c354005",
@@ -19,13 +19,18 @@
     "month": "2026-12",
     "issue": 50,
     "revision": 13,
-    "entries": 28
+    "entries": 28,
+    "unchanged": true,
+    "publication_lock": false,
+    "sha256": "59ba59ece885aeafd0791b35256f09d08a007d6f022a8e9e8912a200b06ed0d9"
   },
   "checks": {
     "focused_tests": "PASS17",
     "independent_review": "PASS15sourcefiles",
     "public_catalogue": "max49; no December contribution; no duplicate poet482",
-    "build": "pending"
+    "build": "PASS public discovery build",
+    "ci_tests": "PASS application and access-rule tests",
+    "live": "Canonical profile200, duplicate profile404, December issue404; picker registry and byline preservation live"
   },
   "workers": {
     "implementation": "/root/december_import_plan",
@@ -92,6 +97,29 @@
     {
       "path": "kb/production/editor-workspace/release-package.test.mjs",
       "sha256": "c4d09744b4a15226d78264c17aeeeb20b83e7febe4f67c030fe06581ec10a8d7"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/tests/editor-prepared-draft.test.mjs",
+      "sha256": "a8a5973a666dc2161b31db9a60fc00676e37d4a026fa01913503612dd06f62c6"
     }
-  ]
+  ],
+  "release_commit": "5a7aeba2258bffc735b570e7b4188552b02cca17",
+  "run": "45908170252",
+  "run_url": "https://github.com/ahimanikya/kabita-live/actions/runs/45908170252",
+  "verified_at": "2026-11-26T23:08:54.632709+00:00",
+  "next_draft_check": {
+    "check": "existing_preserved",
+    "create": "existing_preserved",
+    "month": "2026-12",
+    "issue": 50,
+    "status": "DRAFT",
+    "runtime_stage": "preparation",
+    "overwritten": false,
+    "published": false
+  },
+  "first_attempt": {
+    "run": "45907522735",
+    "result": "stopped before deployment by stale author catalogue schema assertion",
+    "repair": "Retained exact schema, added url and safe existing local HTML validation"
+  }
 }
