@@ -5,12 +5,15 @@ import hashlib
 import json
 import html as html_module
 import re
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'projects/site'
+sys.path.insert(0,str(SITE))
+from writer_names import dedicated_profile_routes
 
 class Profile(HTMLParser):
     def __init__(self,html):
@@ -40,6 +43,8 @@ def main():
     quotes=load(SITE/'data/writer-quotes.json');poems_by_id={p['id']:p for p in poems}
     portraits=load(SITE/'data/writer-portraits.json');enriched=load(SITE/'data/writer-enrichment.json')
     aliases={82:'poet-dokana.html',337:'poet-kshanika.html',257:'poet-drink.html',1:'editor-pradeep.html',43:'editor-paresh.html'}
+    dedicated=dedicated_profile_routes(SITE)
+    aliases.update(dedicated)
     sources=load(ROOT/'kb/research/writers/portrait-sources.json')
     source_by_id={p['writer_id']:p for p in sources}
     errors=[]
@@ -67,7 +72,7 @@ def main():
         need(doc.contributions==expected[ident],f'{ident}: contribution count differs from publication')
         if ident in {1,43}:need(any(x.startswith('about.html#credits-') for x in doc.links),f'{ident}: editor credit link missing')
         else:need('about.html' in doc.links,f'{ident}: Our Story route missing')
-        if ident not in {1,43}:
+        if ident not in {1,43} and ident not in dedicated:
             need('author-profile-opening' in html,f'{ident}: editor-style opening missing')
             selection=quotes.get(str(ident))
             need(bool(selection)==bool(expected[ident]),f'{ident}: quote coverage differs from poem availability')

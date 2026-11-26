@@ -110,6 +110,9 @@ for writer in writer_profiles:
 for writer in writer_profiles:
     ident=writer['id']
     route=profile_routes.get(ident,f'poet-{ident}.html')
+    if ident in dedicated_routes:
+        # The existing dedicated builder owns its narrative, portrait and contributions.
+        continue
     if ident in {1,43}:
         # Keep the approved editor narrative and portrait; add their complete captured contribution list.
         path=R/route;text=path.read_text()

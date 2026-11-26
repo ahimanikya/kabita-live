@@ -1,5 +1,26 @@
 """Apply reviewed display spellings while leaving captured records intact."""
 import json
+import re
+
+
+def dedicated_profile_routes(root):
+    """Registered writer identities backed by an existing dedicated profile."""
+    path = root / 'data/writer-profile-routes.json'
+    records = json.loads(path.read_text()) if path.exists() else {}
+    known = {p['id'] for p in json.loads((root / 'data/writer-profiles.json').read_text())}
+    routes = {}
+    for key, value in records.items():
+        if not key.isdigit() or int(key) not in known:
+            raise ValueError('Dedicated profile needs a registered writer identity')
+        route, renderer = value.get('route', ''), value.get('renderer', '')
+        if not re.fullmatch(r'[a-z0-9-]+\.html', route) or not re.fullmatch(r'[a-z0-9_-]+\.py', renderer):
+            raise ValueError('Invalid dedicated profile route or renderer')
+        if route in routes.values() or not (root / renderer).is_file():
+            raise ValueError('Duplicate dedicated profile or missing renderer')
+        routes[int(key)] = route
+    return routes
+
+
 
 
 def display_names(root):

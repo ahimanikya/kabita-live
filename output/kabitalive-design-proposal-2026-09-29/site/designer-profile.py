@@ -24,4 +24,7 @@ body += '''<div class="author-reading-layout author-clear-reading has-books"><ar
 <li><a href="https://poemwithoutborders.org/">A Poem Without Borders</a><span>An Odia poem travelling through languages, music and art</span></li>
 <li><a href="https://www.linkedin.com/in/ahimanikya/">Connect on LinkedIn</a><span>Professional profile</span></li>
 </ul><a class="text-link" href="about.html#credits-ahimanikya">Profile sources</a></aside></div></div>'''
+identity = next((w for w in writer_profiles if dedicated_routes.get(w['id']) == 'ahimanikya-satapathy.html'), None)
+if identity and identity['works']:
+    body += writer_work(identity, compact_profile=True)
 page('ahimanikya-satapathy.html', 'Ahimanikya Satapathy', body, desc='Ahimanikya Satapathy, Creative Editor of Kabita Live. Art, technology and a continuing commitment to Odia culture.')

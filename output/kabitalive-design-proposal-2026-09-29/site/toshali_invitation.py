@@ -1,7 +1,7 @@
 """Source-backed anthology invitation. Private Firebase intake; disabled until backend activation is verified."""
 from html import escape
 import json, hashlib
-from writer_names import load_writer_profiles, writer_aliases
+from writer_names import load_writer_profiles, writer_aliases, dedicated_profile_routes
 
 ROUTE = 'toshali-anthology-2027.html'
 DESCRIPTION = 'Original poems on any theme, up to 30 lines. Send a bio of up to 75 words and a recent photograph by 31 October 2026.'
@@ -12,6 +12,7 @@ def invitation_profiles(root):
     aliases = writer_aliases(root)
     portraits = json.loads((root/'data/writer-portraits.json').read_text())
     routes = {82:'poet-dokana.html',337:'poet-kshanika.html',257:'poet-drink.html',1:'editor-pradeep.html',43:'editor-paresh.html'}
+    routes.update(dedicated_profile_routes(root))
     result = []
     for w in profiles:
         ident = w['id']

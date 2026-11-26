@@ -11,6 +11,9 @@ REVIEW_FILES = {
 sample_routes = {809: 'poem-dokana.html', 810: 'poem-kshanika.html', 814: 'poem-drink.html'}
 profile_routes = {82:'poet-dokana.html',337:'poet-kshanika.html',257:'poet-drink.html',
                   1:'editor-pradeep.html',43:'editor-paresh.html'}
+from writer_names import dedicated_profile_routes
+dedicated_routes = dedicated_profile_routes(R)
+profile_routes.update(dedicated_routes)
 issue_ids = {int(parse_qs(urlsplit(x['url']).query)['id'][0]):int(re.search(r'\d+',x['title']).group())
              for x in json.loads((R/'data/issues.json').read_text())}
 

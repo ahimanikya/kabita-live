@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-27",
+  "status": "approved_preparing_release",
+  "approval": "Go ahead and publish this fix. Keep the December edition as a private draft.",
+  "approver": "Ahimanikya Satapathy",
+  "base": "541609574a8b6e6ba2122cb926cf34344c354005",
+  "scope": [
+    "Expose existing Ahimanikya profile in author picker in English and Odia",
+    "Reuse canonical ahimanikya-satapathy.html and existing portrait without duplicate profile",
+    "Preserve submitted byline on same-author reselection"
+  ],
+  "excluded": [
+    "December edition publication",
+    "December private draft content",
+    "Unrelated local narrative changes"
+  ],
+  "hosting_mode": "discovery",
+  "private_draft_preserved": {
+    "month": "2026-12",
+    "issue": 50,
+    "revision": 13,
+    "entries": 28
+  },
+  "checks": {
+    "focused_tests": "PASS17",
+    "independent_review": "PASS15sourcefiles",
+    "public_catalogue": "max49; no December contribution; no duplicate poet482",
+    "build": "pending"
+  },
+  "workers": {
+    "implementation": "/root/december_import_plan",
+    "review": "/root/december_review",
+    "publication": "/root"
+  },
+  "source_manifest": [
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/data/writer-profile-routes.json",
+      "sha256": "cc60179233fc0cb999c16875837ed3130d47b8f34966a993e8a6d5219dd7f376"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/data/writer-profiles.json",
+      "sha256": "19f9835d59a5e6cd2b3091c7eb73246908a6ff0c3011e774751eae445403ac32"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/data/writer-portraits.json",
+      "sha256": "bbd8345029eaaeb845749784a664b43def43bf20156f1622f885a9559165420a"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/writer_names.py",
+      "sha256": "b742dade0b01b4c892bb80157d57fe21457af602c5db350abedbe7db0dd6a0b2"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/standalone-support.py",
+      "sha256": "b589447a5371382a5c17750da267b7c7bdb07a1237df5ca2050619c96dbc0727"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/standalone-pages.py",
+      "sha256": "7642ed33a2a22dca53e1459bbc389d67a89bf3adf61265f4ffe987828f577b53"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/designer-profile.py",
+      "sha256": "0ad7fcf6bd2d49e14fbd4b3b98ca037a137ce2bf0cdc91888ccbfcdb98221946"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/editor_workspace.py",
+      "sha256": "845f688bbdc33867f53c37e9d7ecc9f5c1785b157e8610e57bc943f8120d930a"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/toshali_invitation.py",
+      "sha256": "56cd045a691d25a8a155b4afbb5e67c7b49e7a8e61f0b5c0331052fad938814e"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/poet_directory.py",
+      "sha256": "92d9ab9b10ac05281a6d2da1416f699f0eff3d03eb20c40b66e3c167f544ebe7"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/assets/editor-workspace.mjs",
+      "sha256": "bc92bc25b88059604b6d3f0d515138de24e840e2c8f8aafefefcce4dffd27fdd"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/tests/test_dedicated_author_identity.py",
+      "sha256": "a7e077f43a91bb124cba976351eb7e96a9ca02928f0b020c8411606173c743d1"
+    },
+    {
+      "path": "output/kabitalive-design-proposal-2026-09-29/site/tests/editor-author-reselect.test.mjs",
+      "sha256": "666c57c21ca83e64508e8de4755e7304f621dca2fc18c8c1d00b1c926f950520"
+    },
+    {
+      "path": "tools/check_author_pages.py",
+      "sha256": "ce8a75fe72ae68fb9cc9770d463ef8aa18e5af8cb1c62fa7e8773b9a886ffa72"
+    },
+    {
+      "path": "kb/production/editor-workspace/release-package.test.mjs",
+      "sha256": "c4d09744b4a15226d78264c17aeeeb20b83e7febe4f67c030fe06581ec10a8d7"
+    }
+  ]
+}

@@ -29,3 +29,13 @@ test('production packages exclude historical added poem translations in both pub
   assert.equal(JSON.stringify(d),before);assert.ok(!p.operations.some(o=>o.path.includes('poem-translations')));assert.ok(!JSON.stringify(p).includes('RETIRED TRANSLATION TEXT'));
  }
 });
+
+test('dedicated existing author identity appends contributions without creating a second profile',()=>{
+ const d=ready();d.issue=50;d.month='2026-12';d.poems[0].authorId='writer-482';d.poems[0].poet='ଅହିମାଣିକ୍ୟ ଶତପଥୀ';
+ const pkg=contentPackage(d,{poemStart:950,writerStart:483,knownWriters:[482]});
+ const poem=pkg.operations.find(x=>x.path.endsWith('poem-950.json')).value;
+ assert.equal(poem.writer_id,482);assert.equal(poem.author,'ଅହିମାଣିକ୍ୟ ଶତପଥୀ');
+ const writers=pkg.operations.find(x=>x.path.endsWith('writer-profiles.json')).value;
+ assert.deepEqual(writers.newProfiles,[]);assert.equal(writers.works[482][0].id,950);
+ assert.throws(()=>contentPackage(d,{poemStart:950,writerStart:483,knownWriters:[1]}),/Unknown author identity/);
+});
