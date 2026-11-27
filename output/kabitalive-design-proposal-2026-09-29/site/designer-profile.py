@@ -4,8 +4,8 @@ body += crumb('<a href="about.html">Our story</a> / Ahimanikya Satapathy')
 body += '<section class="page-head"><div class="page-head-copy"><span class="eyebrow inner-artistic-label">'+author_artistic_mark('footer-send-poem')+'Creative Editor</span><h1>Ahimanikya Satapathy</h1><p>Making room for Odia voices.<br>Building places where culture can be shared.</p></div><figure class="editor-portrait author-portrait generated_portrait"><img src="assets/writers/ahimanikya-satapathy-earth-voice-v1.webp" alt="Artistic portrait of Ahimanikya Satapathy" width="600" height="600" decoding="async"></figure></section>'
 body += '''<div class="author-reading-layout author-clear-reading has-books"><article class="prose editor-biography">
 <section><h2>An Odia beginning.</h2>
-<p>Ahimanikya traces his first Odia website, odiya.org, to 1996. It was an early expression of a continuing wish: to use the web to bring Odia language and culture closer to people, wherever they live.</p>
-<p>He has shared a Wayback Machine link dated 15 May 2001 as a reference to that earlier website. The 1996 starting date comes from his own account.</p></section>
+<p>Ahimanikya’s involvement in the early Odia web grew through the Oriya Homepage, which he followed from September 1996. In January 1998, he joined its maintainer, Debasmita Misra, as co-host. Together they redesigned the site, releasing the new version in March 1998.</p>
+<p>His Project Odisha essay, <em>When Odisha Became a Homepage</em>, revisits that collaboration through surviving emails and archived pages. The site later appeared through odiya.org, bringing poems, songs, children’s pages and community conversations to Odias across countries.</p></section>
 <section><h2>An artist’s eye. A builder’s hands.</h2>
 <p>A 2014 YourStory profile describes an upbringing in Bhubaneswar shaped by literature and his father’s printing press. Before his technology career, he explored painting and sculpture. A computer-science book discovered in a library opened another path.</p>
 <p>The same profile follows his work at IIT Bombay, his move to the United States and his later return to India. It also recounts Bangalore Alpha Labs and Bootstrap at Breakfast—spaces for entrepreneurs to meet and learn. Art, software and bringing people together run through that story.</p></section>
@@ -18,7 +18,7 @@ body += '''<div class="author-reading-layout author-clear-reading has-books"><ar
 <section><h2>Room for the next writer.</h2>
 <p>Looking ahead, he hopes to establish a literature fund to support writers and promote their work. It remains an aspiration: a way to turn his commitment to Odia literature into practical support for the people who keep it alive.</p></section>
 </article><aside class="editor-book-shelf"><h2>Follow the thread.</h2><ul>
-<li><a href="https://web.archive.org/web/20010515204732/http://www.odiya.org/">odiya.org · the early web</a><span>Historical reference supplied by Ahimanikya · archive link dated May 2001</span></li>
+<li><a href="https://projectodisha.org/stories/when-odisha-became-a-homepage/">When Odisha Became a Homepage</a><span>Ahimanikya’s account of the Oriya Homepage and odiya.org · Project Odisha</span></li>
 <li><a href="https://yourstory.com/2014/10/techie-tuesdays-ahimanikya-satapathy">The YourStory profile</a><span>Techie Tuesdays · Aditya Bhushan Dwivedi · 8 October 2014</span></li>
 <li><a href="https://utkalproject.org/founder/">Project Odisha</a><span>The founder’s purpose and a growing collection about Odisha</span></li>
 <li><a href="https://poemwithoutborders.org/">A Poem Without Borders</a><span>An Odia poem travelling through languages, music and art</span></li>
