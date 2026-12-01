@@ -2,6 +2,7 @@
 import re
 
 READER_PAGES = {
+    'article-life-as-it-is.html',
     'author-proof.html','editor-management.html',
     'toshali-anthology-2027.html', 'toshali-review.html','monthly-review.html','editor-workspace.html',
     'index.html', 'about.html', 'archive.html', 'poems.html', 'poets.html',

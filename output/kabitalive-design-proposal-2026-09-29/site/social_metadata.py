@@ -46,7 +46,7 @@ def clean(value): return ' '.join(value.split())
 def choose_image(name, page, pages, home_cover=None):
     def match(classes):return next((i for i in page.images if i['classes'] & classes),None)
     reason='page_artwork'; image=None
-    if name.startswith('poem-'):
+    if name.startswith('poem-') or name=='article-life-as-it-is.html':
         image=match({'poem-art'})
         reason='poem_illustration'
         if not image:
@@ -143,7 +143,7 @@ def prepare(root, names, environ=None):
         if len(page.canonical)>1:raise ValueError('Multiple source canonical links: '+name)
         canonical=urljoin(base+name,page.canonical[0]) if page.canonical else base+('' if name=='index.html' else name)
         if urlsplit(canonical).netloc!=urlsplit(base).netloc or not canonical.startswith(base) or urlsplit(canonical).query or urlsplit(canonical).fragment:raise ValueError('Invalid source canonical: '+name)
-        entries[name]={'canonical_url':canonical,'title':title,'description':description,'type':'article' if name.startswith('poem-') or reason=='article_illustration' else 'profile' if reason=='poet_portrait' else 'website','url':base+('' if name=='index.html' else name),'image_url':base+asset,'asset':asset,'source':image['source'],'alt':image['alt'] or f'Artwork accompanying {short}','reason':reason}
+        entries[name]={'canonical_url':canonical,'title':title,'description':description,'type':'article' if name.startswith('poem-') or name=='article-life-as-it-is.html' or reason=='article_illustration' else 'profile' if reason=='poet_portrait' else 'website','url':base+('' if name=='index.html' else name),'image_url':base+asset,'asset':asset,'source':image['source'],'alt':image['alt'] or f'Artwork accompanying {short}','reason':reason}
         if reason in {'current_edition_front_cover','edition_cover'}:
             entries[name].update({key:image[key] for key in ['edition','cover_svg','cover_fonts']})
     return entries

@@ -37,7 +37,7 @@ writer_identity_aliases=writer_aliases(R)
 canonical_writer=lambda ident:writer_identity_aliases.get(ident,ident)
 profile_routes.update({ident:f'poet-{canonical}.html' for ident,canonical in writer_identity_aliases.items()})
 for poem in publication_poems.values():
- if poem['writer_id'] in writer_display_names:poem['author']=writer_display_names[poem['writer_id']]
+ if poem['writer_id'] in writer_display_names and not poem.get('preserve_submitted_byline'):poem['author']=writer_display_names[poem['writer_id']]
  poem['writer_id']=canonical_writer(poem['writer_id'])
 publication_readers={sample_routes.get(ident,f'poem-{ident}.html'):p for ident,p in publication_poems.items()}
 def footer_navigation():
@@ -58,9 +58,9 @@ def page(file,title,body,active='',desc=''):
    body=body.replace(e(override['source_title']),e(override['display_title']))
  from article_engagement import append_article_responses
  body=append_article_responses(R,file,body)
- if file in ('issue-48.html','thirty-languages-and-the-journey-of-a-poem.html','poem-385.html','poem-727.html'):
+ if file in ('issue-48.html','thirty-languages-and-the-journey-of-a-poem.html','poem-385.html','poem-727.html','article-life-as-it-is.html'):
   from article_engagement import CONTEXTS
-  content_id,language=CONTEXTS.get(file,('', 'or'))
+  content_id,language=CONTEXTS.get(file,('', 'en' if file=='article-life-as-it-is.html' else 'or'))
   from engagement_footer import share_action, feedback_link, sharing_fields
   sharing=f'data-page-sharing data-title="{e(title)}" lang="{language}"'
   if 'data-article-responses' in body:

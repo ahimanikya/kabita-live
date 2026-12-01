@@ -72,12 +72,12 @@ for ident, p in catalogue.items():
         '<p class="content-status">The complete poem is not yet available here.</p>'+
         btn('Explore the collection',issue_route,False)+'</article>',active='Poems')
 
-def writer_work(writer,compact_profile=False):
+def writer_work(writer,compact_profile=False,_catalogue=catalogue):
     if not writer['works']:
         return '<section class="writer-work" id="contributions"><h2>Poems in Kabita Live</h2><p>No poems are currently linked to this profile.</p><a class="text-link" href="poems.html">Explore the poetry collection →</a></section>'
     rows=''
     for w in writer['works']:
-        route=catalogue[w['id']]['reader'];lang=catalogue[w['id']]['lang']
+        route=_catalogue[w['id']]['reader'];lang=_catalogue[w['id']]['lang']
         date=' '.join(str(x) for x in [w.get('month'),w.get('year')] if x) or 'Date not recorded'
         edition=(f'<a class="contribution-issue" href="issue-{w["issue"]}.html">Issue {w["issue"]}</a>'
                  if w['issue'] else '<span>Not recorded</span>')

@@ -15,7 +15,7 @@ def poem_route(ident):
 
 def author_link(p):
     if not p['writer_id']:
-        return '<span>Author not recorded</span>'
+        return '<span>'+e(p.get('author') or 'Author not recorded')+'</span>'
     route=profile_routes.get(p['writer_id'],f'poet-{p["writer_id"]}.html')
     return f'<a href="{route}">{e(p["author"])}</a>'
 
@@ -40,7 +40,7 @@ edition_writer_names={x['id']:x['name'].split('/')[0].strip() for x in load_writ
 
 def edition_poet(p,show_issue=False):
     ident=p['writer_id']
-    name=edition_writer_names.get(ident,p['author'].split('/')[0].strip()) or 'Author not recorded'
+    name=(p['author'] if p.get('preserve_submitted_byline') else edition_writer_names.get(ident,p['author'].split('/')[0].strip())) or 'Author not recorded'
     route=profile_routes.get(ident,f'poet-{ident}.html') if ident else None
     asset=writer_portraits.get(str(ident),{}).get('src')
     if ident in (1,43):
@@ -128,6 +128,7 @@ def collection_reader(entries,url):
     return '<script type="application/json" id="focus-entry-data">'+encoded(experience_readers[entries[0]['id']])+'</script><script type="application/json" id="focus-edition-data">'+encoded({'url':url,'collection':True})+'</script>'+(R/'templates/quiet-reader.html').read_text()
 
 from edition_editorial import render_editorial
+from issue_articles import article_contents, render_articles, editor_credits
 
 for issue in publication_issues:
     n=issue['number'];entries=[publication_poems[pid] for pid in issue['poem_ids']]
@@ -143,9 +144,11 @@ for issue in publication_issues:
     story=(f'<div class="edition-story"><h2>{e(art["title"])}</h2><p>{e(art["story"])}</p>{culture}</div>' if n>=48 else f'<details class="edition-story"><summary>About this cover</summary><h2>{e(art["title"])}</h2><p>{e(art["story"])}</p>{culture}</details>')
     page(f'issue-{n}.html',f'Issue {n} · {date}',discovery_styles+crumb('<a href="archive.html">Archive</a> / '+str(n))+
         '<section class="issue-intro edition-opening'+(' current-edition' if current else ' artistic-edition')+'">'+cover_figure+f'<div>{issue_label}<h1>{e(date)}</h1>'+
-        entry_links+story+'</div></section>'+
-        '<section class="section edition-contents" data-collection-reader id="edition-poems" tabindex="-1" aria-label="Poems in this edition">'+collection_actions(f'issue-{n}.html',f'{date} · Issue {n}','edition')+edition_rows(entries)+'</section>'+editorial+collection_reader(entries,f'assets/reading-editions/issue-{n}.json'),
+        entry_links+story+editor_credits(issue)+'</div></section>'+
+        '<section class="section edition-contents" data-collection-reader id="edition-poems" tabindex="-1" aria-label="Poems in this edition">'+collection_actions(f'issue-{n}.html',f'{date} · Issue {n}','edition')+edition_rows(entries)+article_contents(R,n)+'</section>'+editorial+collection_reader(entries,f'assets/reading-editions/issue-{n}.json'),
         active='Current issue' if current else 'Archive')
+
+render_articles(R,page,crumb)
 
 import re
 
@@ -156,7 +159,7 @@ def reader_icon(name):
 
 def poem_byline(p):
     if not p['writer_id']:
-        return '<p class="byline">Author not recorded</p>'
+        return '<p class="byline poem-byline">'+e(p.get('author') or 'Author not recorded')+'</p>'
     ident=p['writer_id'];route=profile_routes.get(ident,f'poet-{ident}.html')
     asset=writer_portraits.get(str(ident),{}).get('src')
     if ident in (1,43):
@@ -196,7 +199,9 @@ for p in publication_poems.values():
         f'<a href="contact.html?poem={ident}">'+reader_icon('write')+'<span>Write to the editor</span></a></div>')
     body=(f'<section class="poem-opening"><div class="poem-heading"><p class="reader-meta"><a href="{issue_route}">{e(issue_label)}</a> · <span lang="{lang}">{label}</span></p>'+
         f'<h1 class="{lang}" lang="{lang}">{e(p["title"])}</h1>'+poem_byline(p)+actions+'</div>'+art+'</section>')
+    if p.get('credits'):body+='<p class="byline">'+e(p['credits'])+'</p>'
     body+=render_reader(p)
+    if p['edition']==50 and p['position']==26:body+='<p class="poem-more"><a href="article-life-as-it-is.html">Next: Book review · K. V. Dominic</a></p>'
     # The edition panel already provides nearby poems; finish the verse with
     # its existing closing mark and keep reader responses in their own slot.
     if p['writer_id']:

@@ -19,7 +19,7 @@ def prepare_readers(poems,issues,routes,names,portraits,artworks=None):
     readers={}
     for ident,p in poems.items():
         data=json.loads(READING_RE.search(render_reader(p))[2])
-        data['author']=names.get(p['writer_id'],p['author'].split('/')[0].strip()) or 'Author not recorded'
+        data['author']=(p['author'] if p.get('preserve_submitted_byline') else names.get(p['writer_id'],p['author'].split('/')[0].strip())) or 'Author not recorded'
         data['route']=routes(ident)
         data['portrait']=portraits.get(p['writer_id'],'')
         data['illustration']=(artworks or {}).get(ident)

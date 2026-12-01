@@ -23,25 +23,6 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
 `);c=f.pop()||"";for(let m of f)m.trim()&&s(m.trim(),a);return u()}catch(l){let h=l instanceof y?l:kt(0,null,i);a.error(h),n(h)}}},cancel(){return t.cancel()}})}var Ci="@firebase/functions",Ni="0.14.0";var Sc="auth-internal",Rc="app-check-internal",Pc="messaging-internal";function Cc(t){let e=(n,{instanceIdentifier:r})=>{let i=n.getProvider("app").getImmediate(),s=n.getProvider(Sc),o=n.getProvider(Pc),a=n.getProvider(Rc);return new Hn(i,s,o,a,r)};N(new T($n,e,"PUBLIC").setMultipleInstances(!0)),A(Ci,Ni,t),A(Ci,Ni,"esm2020")}function Mi(t=ye(),e=Vn){let r=B(v(t),$n).getImmediate({identifier:e}),i=lr("functions");return i&&Nc(r,...i),r}function Nc(t,e,n){Ec(v(t),e,n)}function Ui(t,e,n){return wc(v(t),e,n)}Cc();var Eu=Symbol.for("kabita.appCheck.instances"),wu=globalThis[Eu]??=new WeakMap;async function ns(t,e,n=()=>Promise.resolve().then(()=>(ts(),es)),r=wu){let i=e?.appCheck;if(!i?.enabled)return;if(i.provider!=="recaptcha-enterprise"||!/^6[\w-]{20,}$/.test(i.siteKey??""))throw Error("Invalid App Check configuration");let s=r.get(t);s||(s=(async()=>{let o=await n(),a=o.initializeAppCheck(t,{provider:new o.ReCaptchaEnterpriseProvider(i.siteKey),isTokenAutoRefreshEnabled:!0});return await o.getToken(a,!1),a})(),r.set(t,s));try{await s}catch(o){throw r.get(t)===s&&r.delete(t),o}}var Tu=["projectId","apiKey","authDomain","appId"];function yu(t,e){return t?.enabled===!0&&typeof e=="string"&&!!e&&t.projectId===e&&Tu.every(n=>typeof t[n]=="string"&&!!t[n]&&!/\s/.test(t[n]))}function rs(t,e,n){return yu(t,e)&&n?.protocol==="https:"&&Array.isArray(t.allowedHosts)&&t.allowedHosts.includes(n.hostname)}var re,Ie;async function xd(t){if(!rs(t.firebase,"kabita-live",location)||!t.editorialWorkflow?.enabled)throw Error("Comments and statistics are awaiting activation.");re=on(t.firebase,"editor-management"),Ie=Ln(re,{persistence:Oe,popupRedirectResolver:xn}),await ns(re,t.firebase)}async function bu(t){return(await Ui(Mi(re,"asia-south1"),"editorialAction")(t)).data}async function Fd(){let t=new ee;t.setCustomParameters({prompt:"select_account"}),await Un(Ie,t);try{return await bu({action:"owner"})}catch(e){throw await bt(Ie),e}}async function Vd(){Ie&&await bt(Ie),re&&await Mr(re),re=Ie=null}export{bu as action,Vd as close,Fd as login,xd as prepare};
 /*! Bundled license information:
 
-@firebase/util/dist/postinstall.mjs:
-@firebase/auth/dist/esm/index-4NFEPWkC.js:
-  (**
-   * @license
-   * Copyright 2025 Google LLC
-   *
-   * Licensed under the Apache License, Version 2.0 (the "License");
-   * you may not use this file except in compliance with the License.
-   * You may obtain a copy of the License at
-   *
-   *   http://www.apache.org/licenses/LICENSE-2.0
-   *
-   * Unless required by applicable law or agreed to in writing, software
-   * distributed under the License is distributed on an "AS IS" BASIS,
-   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   * See the License for the specific language governing permissions and
-   * limitations under the License.
-   *)
-
 @firebase/util/dist/index.esm.js:
   (**
    * @license
@@ -473,6 +454,24 @@ firebase/app/dist/esm/index.esm.js:
   (**
    * @license
    * Copyright 2020 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+
+@firebase/auth/dist/esm/index-4NFEPWkC.js:
+  (**
+   * @license
+   * Copyright 2025 Google LLC
    *
    * Licensed under the Apache License, Version 2.0 (the "License");
    * you may not use this file except in compliance with the License.

@@ -27,6 +27,9 @@ def render_cover(root,number,alt,*,card=False):
 
 def render_back_cover(root,number,title,story,date,*,card=False):
     """A new companion design, never a reconstruction of a historical back cover."""
+    exact=catalogue(root)[str(number)].get('back_svg')
+    if exact:
+        return f'<div class="cover magazine-back" data-back-cover-edition="{number}">{exact}</div>'
     source=catalogue(root)[str(number)]['artwork']
     if card:source=delivery(root).get(source,{}).get('src',source)
     title_lines=wrap(title,30,break_long_words=False,break_on_hyphens=False)

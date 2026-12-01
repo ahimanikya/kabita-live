@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-01",
+  "status": "verified_ready_to_publish",
+  "owner_approval": {
+    "by": "Ahimanikya Satapathy",
+    "text": "Make the current edition live",
+    "scope": "Current Issue50 December2026 matching latest approved print/privateonline with Piyusha replacement"
+  },
+  "release_path": "Manual owner-authorized Git content integration using existing public discovery hosting mode; not an approved Studio production handoff.",
+  "base": "99d90468fb98a4a31bb5e40a7ff1a5c7522c2fb6",
+  "preserve": [
+    "Studio preparation/review flags remain truthful and unchanged.",
+    "Global archive launch_ready remains false; no gate removal.",
+    "Two unresolved author profile IDs remain unlinked with submitted bylines.",
+    "Unresolved source wording retained verbatim; source/rights checklist remains open.",
+    "No private source, notes or checklist in publicexport."
+  ],
+  "scope": [
+    "26poems in or-hi-en order",
+    "threeeditorials",
+    "C/A composedcovers",
+    "separateDominicreview",
+    "threeeditorcredits",
+    "currenteditionhome/social/catalog/search"
+  ],
+  "source": "artifacts/editions/2026-12/private-online/release-candidate.json",
+  "studio_current_revision": 40,
+  "next_draft": "After successful livecheck,ensureJanuary2027Issue51privateprepared draft; Soubhagini carryforward remains recorded.",
+  "checks": {
+    "application": 299,
+    "python": 104,
+    "firestore_rules": 71,
+    "storage_rules": 23,
+    "disclosures": "pass",
+    "responsive": "390/1280 pass",
+    "audience_catalog": "pass",
+    "independent_review": "production/editions/2026-12/release/independent-review.json"
+  },
+  "jan_candidate": "Private only; excluded from release after approval review rejected public exposure."
+}
