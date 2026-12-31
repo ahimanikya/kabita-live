@@ -3,7 +3,9 @@ const bounded=(v,max,label)=>{if(typeof v!=='string'||v.length>max)throw Error('
 export function validatePreparation(value={}){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid poem preparation');
  const variants={};for(const [lang,v] of Object.entries(value.variants||{})){if(!Object.hasOwn(languages,lang)||!v)throw Error('Invalid translation language');variants[lang]={title:bounded(v.title,300,'translation title'),text:bounded(v.text,30000,'translation text'),credit:bounded(v.credit,300,'translation credit')};}
- return {variants,translationException:bounded(value.translationException||'',1000,'translation exception'),textOnlyReason:bounded(value.textOnlyReason||'',1000,'text-only reason'),...(value.artwork?{artwork:validateArtwork(value.artwork)}:{})};
+ if(value.requestArtwork!==undefined&&typeof value.requestArtwork!=='boolean')throw Error('Invalid artwork request');
+ if(value.requestArtwork&&(value.artwork||value.textOnlyReason?.trim()))throw Error('An image request requires an empty image slot.');
+ return {...(value.requestArtwork?{requestArtwork:true}:{}),variants,translationException:bounded(value.translationException||'',1000,'translation exception'),textOnlyReason:bounded(value.textOnlyReason||'',1000,'text-only reason'),...(value.artwork?{artwork:validateArtwork(value.artwork)}:{})};
 }
 export function validateArtwork(a){
  if(!a||!/^editor-artwork\/(20\d{2}-(0[1-9]|1[0-2])|toshali-2027)\/[\w-]{1,80}\/[a-f0-9-]{36}$/.test(a.path)||!['image/jpeg','image/png','image/webp'].includes(a.type)||!Number.isInteger(a.size)||a.size<1||a.size>5242880||a.permission!==true)throw Error('Choose a supported private artwork file up to 5 MB and confirm permission.');
@@ -11,7 +13,7 @@ export function validateArtwork(a){
 }
 export function preparationGaps(p){
  const data=validatePreparation(p.preparation),gaps=[];
- if(!data.artwork&&!data.textOnlyReason.trim())gaps.push({field:'artwork-editor',message:'Add artwork or a text-only reason.'});
+ if(!data.artwork&&!data.textOnlyReason.trim())gaps.push({field:'artwork-editor',message:data.requestArtwork?'Artwork requested from production.':'Add artwork or a text-only reason.'});
  return gaps;
 }
 // Saved variants remain in private drafts, but proofs show the submitted work only.

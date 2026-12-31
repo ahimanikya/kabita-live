@@ -1,17 +1,44 @@
 // Pure conversion of a verified Studio revision into an additive Git content package.
 import {createHash} from 'node:crypto';
 import {validate,preparationTasks,isAnthology} from '../../../projects/site/assets/editor-workspace-model.mjs';
-import {validatePreparation,validateEditorialPreparation,completeTranslation} from '../../../projects/site/assets/editor-preparation.mjs';
+import {validatePreparation,validateArtwork,validateEditorialPreparation,completeTranslation} from '../../../projects/site/assets/editor-preparation.mjs';
 export const digest=v=>createHash('sha256').update(v).digest('hex');
+export function checkedCover(draft) {
+ if (draft.coverArtwork!==undefined) {
+  const art=validateArtwork(draft.coverArtwork);
+  if (draft.coverReference!=='' || !art.path.startsWith('editor-artwork/'+draft.month+'/cover/') ||
+      !/\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(art.path)) throw Error('Uploaded cover scope or reference conflict.');
+  return art;
+ }
+ if (!/^assets\/[A-Za-z0-9_./-]+\.(webp|png|jpg|jpeg)$/.test(draft.coverReference) ||
+     draft.coverReference.split('/').includes('..')) throw Error('A complete local cover is required.');
+ return null;
+}
+export function coverDestination(month,revision,hash) {
+ if(!/^(20\d{2}-(0[1-9]|1[0-2])|toshali-2027)$/.test(month)||!Number.isSafeInteger(revision)||revision<1||!/^[a-f0-9]{64}$/.test(hash))throw Error('Invalid cover identity.');
+ return 'assets/editor-covers/'+month+'-r'+revision+'-'+hash+'.webp';
+}
+function readyDraft(input) {
+ if(input.poems.some(p=>p.kind!==undefined && p.kind!=='poem'))throw Error('Articles require a separate production pipeline.');
+ const cover=checkedCover(input);
+ const d=validate(input);
+ if(cover && d.coverArtwork?.path!==cover.path)throw Error('Studio model does not preserve the uploaded cover.');
+ if(!d.reviewRequested || !d.coverChecked || preparationTasks(d).length)throw Error('Submitted revision is not ready for production.');
+ return d;
+}
 export function verifyRevision(current,approval,month,revision){
  if(!Number.isInteger(revision)||revision<1||!current||!approval||current.stage!=='preparation'||current.month!==month||current.revision!==revision||approval.month!==month||approval.revision!==revision||approval.draftJson!==current.draftJson||approval.approvedBy!=='ahimanikya@gmail.com'||approval.purpose!=='production-handoff')throw Error('Approval is missing, stale or not an exact owner-approved revision.');
- const draft=validate(JSON.parse(current.draftJson));if(draft.month!==month||!draft.reviewRequested||preparationTasks(draft).length)throw Error('Submitted revision is not ready for production.');return draft;
+ const draft=readyDraft(JSON.parse(current.draftJson));if(draft.month!==month)throw Error('Submitted revision is not ready for production.');return draft;
 }
 const stanzas=text=>text.split(/\r?\n\s*\r?\n/).map(v=>v.split(/\r?\n/));
-export function contentPackage(draft,{poemStart,writerStart,knownWriters,artwork={}}){
- const d=validate(draft);if(!d.reviewRequested||preparationTasks(d).length)throw Error('Complete and submit this revision first.');
+export function contentPackage(draft,{poemStart,writerStart,knownWriters,artwork={},cover,revision}){
+ const d=readyDraft(draft);
  if(!Number.isInteger(poemStart)||poemStart<1||!Number.isInteger(writerStart)||writerStart<1)throw Error('Invalid public identity allocation.');
- if(!/^assets\/[A-Za-z0-9_./-]+\.(webp|png|jpg|jpeg)$/.test(d.coverReference)||d.coverReference.split('/').includes('..'))throw Error('A complete local cover is required.');
+ const uploaded=d.coverArtwork;
+ if (uploaded && (!cover || cover.src!==coverDestination(d.month,revision,cover.sha256) || cover.sourcePath!==uploaded.path))
+   throw Error('Missing or mismatched uploaded cover derivative.');
+ if (!uploaded && cover) throw Error('Unexpected cover derivative.');
+ const coverPath=uploaded?cover.src:d.coverReference;
  const month=isAnthology(d)?'2027-01':d.month,year=Number(month.slice(0,4)),monthName=new Date(month+'-01T00:00:00Z').toLocaleString('en',{month:'long',timeZone:'UTC'});
  const identities=new Map(),profiles=[],authorWorks={},poems=[],direction={},operations=[];
  for(const [position,p] of d.poems.entries()){
@@ -26,13 +53,13 @@ export function contentPackage(draft,{poemStart,writerStart,knownWriters,artwork
  const record={number:d.issue,month:monthName,year,poem_ids:poems.map(p=>p.id),listed_poem_ids:poems.map(p=>p.id)};
  const add=(path,mode,value,extra={})=>operations.push({path:'projects/site/'+path,mode,value,...extra});
  if(isAnthology(d)){
-  add('content/anthologies/toshali-2027.json','new_file',{sourceDraftSha256:digest(JSON.stringify(d)),title:d.theme,cover:d.coverReference,introduction:{language:d.editorialLanguage,title:d.editorialTitle,byline:d.editorialByline,text:d.editorialText,variants:editorialVariants},poems:poems.map(p=>({...p,artwork:direction[p.id]}))});
+  add('content/anthologies/toshali-2027.json','new_file',{sourceDraftSha256:digest(JSON.stringify(d)),title:d.theme,cover:coverPath,...(uploaded?{coverAlt:uploaded.alt,coverCredit:uploaded.credit}:{}),introduction:{language:d.editorialLanguage,title:d.editorialTitle,byline:d.editorialByline,text:d.editorialText,variants:editorialVariants},poems:poems.map(p=>({...p,artwork:direction[p.id]}))});
  }else{
   add('content/editions/index.json','append_records',[record],{key:'number',prepend:true});add(`content/editions/issue-${d.issue}/edition.json`,'new_file',record);
   for(const p of poems)add(`content/editions/issue-${d.issue}/poem-${p.id}.json`,'new_file',p);
   add('data/edition-art-direction.json','add_keys',direction,{at:['poems']});
-  add('cover-catalogue.json','append_records',[{number:d.issue,month:monthName,year:String(year),date:monthName+' '+year,title:d.theme||'Kabita Live',alt:d.coverStory||'Complete Kabita Live front cover',artwork:d.coverReference,theme:d.theme,story:d.coverStory,cultural_connection:'',sources:[]}],{key:'number',prepend:true});
-  add('data/cover-layout-b.json','add_keys',{[d.issue]:{artwork:d.coverReference,tone:'light',date:monthName+' '+year,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536"><image href="${d.coverReference}" width="1024" height="1536" preserveAspectRatio="xMidYMid meet"/></svg>`}});
+  add('cover-catalogue.json','append_records',[{number:d.issue,month:monthName,year:String(year),date:monthName+' '+year,title:d.theme||'Kabita Live',...(uploaded?{credit:uploaded.credit}:{}),alt:uploaded?.alt||d.coverStory||'Complete Kabita Live front cover',artwork:coverPath,theme:d.theme,story:d.coverStory,cultural_connection:'',sources:[]}],{key:'number',prepend:true});
+  add('data/cover-layout-b.json','add_keys',{[d.issue]:{artwork:coverPath,tone:'light',date:monthName+' '+year,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536"><image href="${coverPath}" width="1024" height="1536" preserveAspectRatio="xMidYMid meet"/></svg>`}});
   if(d.editorialText.trim())add(`content/editorials/issue-${d.issue}.json`,'new_file',{edition:d.issue,status:'user_reviewed',original_language:d.editorialLanguage,byline:d.editorialByline||null,variants:editorialVariants,quotes:[],paragraph_poem_ids:d.editorialText.split(/\n\s*\n/).map(()=>[])});
  }
  if(profiles.length||Object.keys(authorWorks).length)add('data/writer-profiles.json','append_author_works',{newProfiles:profiles,works:authorWorks});

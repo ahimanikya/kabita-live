@@ -1,23 +1,32 @@
+import {editImage,showImage} from './editor-image-field.mjs';
 import {languages,validatePreparation,proofVariants,validateArtwork,validateEditorialPreparation,editorialProofVariants} from './editor-preparation.mjs';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 function button(text,fn){const b=el('button',text);b.type='button';b.onclick=fn;return b;}
 function input(parent,id,label,value,update,area=false){const l=el('label',label),n=el(area?'textarea':'input');l.htmlFor=n.id=id;n.name=id;n.value=value;n.maxLength=area?30000:500;n.oninput=()=>{try{update(n.value);n.setCustomValidity('');n.removeAttribute('aria-invalid');}catch(e){n.setCustomValidity(e.message);n.setAttribute('aria-invalid','true');n.reportValidity();}};parent.append(l,n);return n;}
-export function editPreparation(root,p,{change,upload,month}){
- const section=el('details');section.className='poem-preparation';section.append(el('summary','Artwork'));root.append(section);
+export function editPreparation(root,p,{change,upload,month,blob,active}){
+ const art=el('section');art.id='artwork-editor';art.tabIndex=-1;root.append(art);
  const get=()=>validatePreparation(p.preparation);
  const update=fn=>change(()=>{const data=get();fn(data);p.preparation=validatePreparation(data);p.art=false;});
- const art=el('section');art.id='artwork-editor';art.tabIndex=-1;art.append(el('h3','Artwork'));section.append(art);
- const status=el('p');status.setAttribute('role','status');const selected=el('p',get().artwork?'Artwork saved':'No artwork');art.append(selected);
- const desc=input(art,'artwork-alt','Image description',get().artwork?.alt||'',value=>{if(get().artwork)update(d=>{d.artwork.alt=value;});});desc.maxLength=500;
- const credit=input(art,'artwork-credit','Image credit',get().artwork?.credit||'',value=>{if(get().artwork)update(d=>{d.artwork.credit=value;});});credit.maxLength=300;
- const permission=el('input');permission.type='checkbox';permission.name='artwork-permission';const label=el('label');label.append(permission,document.createTextNode(' I have permission to use this image.'));art.append(label);
- const file=el('input');file.type='file';file.name='artwork-file';file.accept='image/jpeg,image/png,image/webp';file.id='artwork-file';const fl=el('label','Choose image');fl.htmlFor=file.id;art.append(fl,file,status);
- file.onchange=async()=>{const chosen=file.files[0];if(!chosen)return;try{if(!permission.checked||!desc.value.trim()||!credit.value.trim())throw Error('Add the image description, credit and permission first.');if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)||chosen.size>5242880)throw Error('Choose JPEG, PNG or WebP up to 5 MB.');file.disabled=true;status.textContent='Saving image…';const value=await upload(month,p.id,chosen,credit.value,desc.value);validateArtwork(value);update(d=>{d.artwork=value;d.textOnlyReason='';});selected.textContent='Artwork saved';status.textContent='Saved';}catch(e){status.textContent=e.message||'Image could not save.';}finally{file.disabled=false;file.value='';}};
- if(get().artwork)art.append(button('Use text only',()=>{update(d=>delete d.artwork);selected.textContent='No artwork';status.textContent='Add a text-only reason below.';}));
- input(art,'text-only-reason','Text-only reason · optional',get().textOnlyReason,value=>update(d=>d.textOnlyReason=value),true).maxLength=1000;
+ const choices=el('div'), request=el('input'),label=el('label');
+ request.type='checkbox';request.name='request-artwork';request.checked=!!get().requestArtwork;
+ label.className='choice';label.append(request,document.createTextNode(' Ask production to create an image'));
+ choices.append(label);
+ const reason=input(choices,'text-only-reason','Or leave this entry text-only and explain why',get().textOnlyReason,value=>update(d=>{d.textOnlyReason=value;if(value.trim())delete d.requestArtwork;}),true);
+ reason.maxLength=1000;
+ function sync(){
+   const data=get();choices.hidden=!!data.artwork;request.checked=!!data.requestArtwork;
+   request.disabled=!!data.textOnlyReason.trim();reason.disabled=request.checked;reason.value=data.textOnlyReason;
+ }
+ reason.addEventListener('input',sync);
+ request.onchange=()=>{update(d=>{d.requestArtwork=request.checked;});sync();};
+ editImage(art,{month,id:p.id,artwork:get().artwork,upload,blob,active,label:p.kind==='article'?'Article image':'Poem image',
+   onChange:image=>{update(d=>{delete d.requestArtwork;if(image){d.artwork=image;d.textOnlyReason='';}else delete d.artwork;});sync();}});
+ art.append(choices);sync();
 }
 export function appendPoemProof(root,p,{blob,active=()=>true}={}){
- const prep=validatePreparation(p.preparation);if(prep.artwork){const image=el('img');image.alt=prep.artwork.alt;image.className='proof-artwork';root.append(image,el('p',prep.artwork.credit));if(blob)blob(prep.artwork).then(async value=>{if(!image.isConnected||!active())return;const url=URL.createObjectURL(value);image.src=url;try{await image.decode();}catch{}finally{URL.revokeObjectURL(url);}}).catch(()=>{image.replaceWith(el('p','Artwork could not load.'));});}else root.append(el('p',prep.textOnlyReason?'Text-only: '+prep.textOnlyReason:'Artwork not prepared'));
+ const prep=validatePreparation(p.preparation);
+ if(prep.artwork)showImage(root,prep.artwork,blob,active);
+ else root.append(el('p',prep.requestArtwork?'Image requested from production':prep.textOnlyReason?'Text-only: '+prep.textOnlyReason:'No image supplied'));
  for(const v of proofVariants(p)){const section=el('section');section.lang=v.language;section.append(el('p',v.label+(v.original?' · Original':'')));if(v.text){section.append(el('h3',v.title));const text=el('div',v.text);text.className='verse';section.append(text);if(v.credit)section.append(el('p',v.credit));}else section.append(el('p',v.exception?'Exception: '+v.exception:'Text not prepared'));root.append(section);}
 }
 

@@ -159,3 +159,23 @@ body:has(#studio[hidden]) #sidebar-toggle,.overview-open #sidebar-toggle{display
 .poem-preparation{margin:14px 0;border-top:1px solid var(--rule);padding-top:12px}.poem-preparation summary{cursor:pointer;font-size:14px}.poem-preparation form,.poem-preparation section{display:grid;gap:8px}.poem-preparation textarea{min-height:160px}.poem-preparation label{font-size:14px}.proof-artwork{display:block;max-width:100%;max-height:460px;object-fit:contain}.proof-entry section{margin-top:24px}
 
 .review-group{padding:12px 0;border-bottom:1px solid var(--rule)}.review-group summary{font:500 15px/1.5 system-ui,sans-serif;cursor:pointer}
+
+/* Draft month, reading count and privately stored images */
+#monthly-switch{margin:0 0 1rem;min-width:0}
+#monthly-switch label,.image-state{display:block;font-size:.8rem;line-height:1.5;color:var(--muted);font-weight:500}
+#monthly-switch select{font-size:.86rem;min-height:44px;padding:.45rem;margin-top:.3rem}
+.issue-progress{font:500 .96rem/1.6 system-ui;color:var(--accent);margin:.4rem 0 1rem}
+.paper .studio-image{min-width:0;margin:1.4rem 0 .8rem;padding:1rem;border:1px solid var(--rule);border-radius:8px}
+.paper fieldset.studio-image{display:grid;gap:.7rem;grid-template-columns:minmax(0,1fr)}
+.paper .studio-image legend{padding:0 .4rem;font:600 1.05rem/1.4 system-ui;color:var(--accent)}
+.paper .studio-image :is(input:not([type=checkbox]),textarea){box-sizing:border-box;width:100%;max-width:100%;min-width:0;font:inherit;font-size:1rem;padding:.55rem;min-height:44px}
+.paper .studio-image textarea,#artwork-editor textarea{min-height:5rem;max-height:11rem;font:1rem/1.45 system-ui}
+.paper .studio-image input[type=checkbox],#artwork-editor .choice input{width:1.2rem;height:1.2rem;min-height:0;accent-color:var(--accent)}
+.paper .studio-image img{display:block;width:auto;height:auto;max-width:100%;max-height:24rem;margin:0 auto;object-fit:contain}
+.paper .studio-image figure{border:0;margin:0;padding:0}
+.paper .studio-image figcaption,.paper .studio-image [role=status],#artwork-editor label{font: .9rem/1.5 system-ui;color:var(--muted);overflow-wrap:anywhere}
+.paper .studio-image button{min-height:44px;max-width:100%;white-space:normal}
+.paper .studio-image [hidden],#artwork-editor [hidden],.cover-candidate[hidden]{display:none!important}
+#artwork-editor .choice{display:flex;gap:.5rem;align-items:center;min-height:44px}
+@media(max-width:650px){#monthly-switch{grid-column:1/-1;margin:.35rem 0}.paper .studio-image{padding:.7rem}}
+@media(min-width:651px){.sidebar-rail #monthly-switch{display:none}}

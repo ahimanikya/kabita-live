@@ -1,0 +1,43 @@
+import {editableIssue} from './editorial-policy.mjs';
+
+export function poemCount(draft) {
+  return draft.poems.filter(entry => entry.kind === 'poem' || entry.kind === undefined).length;
+}
+
+export function monthlyQuota(draft) {
+  if (draft.format === 'kabita-anthology-draft-v1' || draft.month === 'toshali-2027' ||
+      draft.month < '2027-01') return '';
+  const difference = 20 - poemCount(draft);
+  if (!difference) return '';
+  const count = Math.abs(difference);
+  return `${difference > 0 ? 'Add' : 'Remove'} ${count} poem${count === 1 ? '' : 's'} to reach 20.`;
+}
+
+// Use year/month only. No browser-local midnight or date-of-month rollover.
+function indiaMonthIndex(now) {
+  const parts = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: 'numeric'
+  }).formatToParts(now);
+  const number = type => Number(parts.find(part => part.type === type).value);
+  return number('year') * 12 + number('month') - 1;
+}
+
+function monthKey(index) {
+  return `${Math.floor(index / 12)}-${String(index % 12 + 1).padStart(2, '0')}`;
+}
+
+export async function chooseMonth(cloud, defaultMonth, now = new Date()) {
+  const index = indiaMonthIndex(now);
+  const current = monthKey(index);
+  const keys = new Set([defaultMonth, ...[-2, -1, 0, 1, 2].map(offset => monthKey(index + offset))]);
+  const rows = await Promise.all([...keys].sort().map(async month => {
+    const saved = await cloud.load(month);
+    if (!saved) return null;
+    const publication = await cloud.publication?.(month);
+    return {month, issue: saved.issue, readOnly: !editableIssue(month, saved, publication)};
+  }));
+  const options = rows.filter(Boolean);
+  const editable = options.filter(row => !row.readOnly);
+  const choice = editable.find(row => row.month >= current) || editable[editable.length - 1];
+  return {month: choice?.month || defaultMonth, options};
+}

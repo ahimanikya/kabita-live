@@ -19,13 +19,30 @@ test('legacy poem translations survive save but never block readiness or appear 
 });
 test('artwork form has no poem translation fields and editing preserves legacy drafts',async()=>{
  const {editPreparation,appendPoemProof}=await import('../assets/editor-preparation-ui.mjs');
- const make=tag=>({tag,children:[],append(...n){this.children.push(...n)},setAttribute(){},removeAttribute(){},setCustomValidity(){},reportValidity(){}});
+ const make=tag=>({tag,children:[],append(...n){this.children.push(...n)},addEventListener(){},replaceChildren(){this.children=[]},setAttribute(){},removeAttribute(){},setCustomValidity(){},reportValidity(){}});
  const previous=globalThis.document;globalThis.document={createElement:make,createTextNode:text=>({textContent:text})};
  try{
   const p={...newEntry('poem','one'),text:'Submitted poem',credits:'Author credit',translations:true,preparation:{variants:{en:{title:'Hidden draft',text:'Private old translation',credit:'Old translator'}},textOnlyReason:'Text-led'}};
   const root=make('div');editPreparation(root,p,{change:fn=>fn(),month:'2026-11'});const all=n=>[n,...(n.children||[]).flatMap(all)];
-  assert.equal(all(root).find(n=>n.tag==='summary').textContent,'Artwork');assert.ok(!all(root).some(n=>n.id?.startsWith('translation')));
+  assert.equal(all(root).find(n=>n.tag==='legend').textContent,'Poem image');assert.ok(!all(root).some(n=>n.id?.startsWith('translation')));
   const field=all(root).find(n=>n.id==='text-only-reason');field.value='Reviewed text-led';field.oninput();assert.equal(p.preparation.variants.en.text,'Private old translation');assert.equal(p.translations,true);
   const proof=make('div');appendPoemProof(proof,p);assert.ok(all(proof).some(n=>n.textContent==='Submitted poem'));assert.ok(all(proof).some(n=>n.textContent==='Author credit'));assert.ok(!all(proof).some(n=>n.textContent==='Private old translation'));
  }finally{globalThis.document=previous;}
+});
+test('private cover survives roundtrip and cannot shadow a previous reference or another issue',()=>{
+ const d=blank();d.coverArtwork={...picture,path:picture.path.replace('/poem-1/','/cover/')};
+ assert.deepEqual(validate(d),d);
+ assert.throws(()=>validate({...d,coverReference:'assets/stale.webp'}));
+ assert.throws(()=>validate({...d,month:'2027-02'}));
+ assert.throws(()=>validate({...d,coverArtwork:picture}));
+});
+test('an image request is exclusive, stays in review, and never replaces supplied work',()=>{
+ const p={...newEntry('article','poem-1'),preparation:{requestArtwork:true}};
+ const d={...blank(),poems:[p]};
+ assert.equal(validate(d).poems[0].preparation.requestArtwork,true);
+ assert.match(preparationGaps(p)[0].message,/requested/);
+ p.preparation.artwork=picture;assert.throws(()=>validate(d));
+ delete p.preparation.requestArtwork;
+ assert.deepEqual(validate(d).poems[0].preparation.artwork,picture);
+ p.id='wrong';assert.throws(()=>validate(d));
 });
