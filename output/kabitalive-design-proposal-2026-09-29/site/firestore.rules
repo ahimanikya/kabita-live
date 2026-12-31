@@ -293,6 +293,21 @@ service cloud.firestore {
     match /editorWorkspace/config { allow get: if monthlyEditor(); }
     match /editorPublications/{key} { allow read: if issueEditor(); }
     function issuePath(month) { return /databases/$(database)/documents/editorIssues/$(month); }
+    // The editor, workspace and publication checks exceed Storage's two-document budget.
+    // Authorize one immutable monthly image for a short time. No grant is client-readable.
+    match /editorArtworkGrants/{version} {
+      function validGrant(d) {
+        return d.keys().hasOnly(['uid','month','entry','type','size','createdAt'])
+          && version.matches('^[a-f0-9-]{36}$') && d.uid == request.auth.uid
+          && d.createdAt == request.time && d.size is int && d.size > 0 && d.size <= 5242880
+          && d.type in ['image/jpeg','image/png','image/webp']
+          && d.entry.matches('^[A-Za-z0-9_-]{1,80}$')
+          && d.month.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$') && d.month > '2026-10'
+          && !exists(/databases/$(database)/documents/editorPublications/$(d.month))
+          && get(issuePath(d.month)).data.stage == 'preparation';
+      }
+      allow create: if issueEditor() && validGrant(request.resource.data);
+    }
     function issueValid(month) {
       let d = request.resource.data;
       return issueEditor() && month > '2026-10' && !exists(/databases/$(database)/documents/editorPublications/$(month)) && month.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')

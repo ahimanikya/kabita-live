@@ -80,8 +80,27 @@ export async function addCategory(name,existing=[]){
  const {normalizeCategories}=await import('../assets/editor-workspace-model.mjs');const target=s.doc(db,'editorCatalogue','categories');
  return s.runTransaction(db,async tx=>{const old=await tx.get(target);const names=normalizeCategories([...(old.data()?.names||[]),...existing,name]);const revision=(old.data()?.revision||0)+1;const data={names,revision,updatedBy:auth.currentUser.email,updatedAt:s.serverTimestamp()};tx.set(target,data);tx.set(s.doc(target,'history',String(revision)),data);return names;});
 }
-export async function uploadArtwork(month,id,file,credit,alt){const {validateArtwork}=await import('../assets/editor-preparation.mjs');const artwork=validateArtwork({path:`editor-artwork/${month}/${id}/${crypto.randomUUID()}`,type:file.type,size:file.size,credit,alt,permission:true});await uploadBytes(ref(storage,artwork.path),file,{contentType:file.type});return artwork;}
-export async function artworkBlob(artwork){const {validateArtwork}=await import('../assets/editor-preparation.mjs');validateArtwork(artwork);return getBlob(ref(storage,artwork.path),5242880);}
+export async function uploadArtwork(month,id,file,credit,alt){
+ const {validateArtwork}=await import('../assets/editor-preparation.mjs');
+ const version=crypto.randomUUID();
+ const artwork=validateArtwork({path:`editor-artwork/${month}/${id}/${version}`,type:file.type,size:file.size,credit,alt,permission:true});
+ if(month!=='toshali-2027'){
+  // Firestore checks editing access before Storage checks the grant and publication lock.
+  const uid=auth.currentUser?.uid;
+  if(!uid)throw Error('Sign in again to upload artwork.');
+  await s.setDoc(s.doc(db,'editorArtworkGrants',version),{
+   uid,month,entry:id,type:file.type,size:file.size,createdAt:s.serverTimestamp()
+  });
+ }
+ await uploadBytes(ref(storage,artwork.path),file,{contentType:file.type});
+ return artwork;
+}
+export async function artworkBlob(artwork){const {validateArtwork}=await import('../assets/editor-preparation.mjs');validateArtwork(artwork);
+// Storage enforces a 5 MiB limit on immutable artwork. Passing a range to
+// Firebase getBlob slices the response without preserving its MIME type.
+ const file=await getBlob(ref(storage,artwork.path));
+ if(file.size!==artwork.size||file.type!==artwork.type)throw Error('Stored artwork does not match the draft.');
+ return file;}
 export async function reviewQueue(){
  if(auth.currentUser?.email!=='ahimanikya@gmail.com')throw Error('Owner access required.');
  const monthly=await s.getDocsFromServer(s.query(s.collection(db,'editorIssues'),s.orderBy('month','desc'),s.limit(25)));
