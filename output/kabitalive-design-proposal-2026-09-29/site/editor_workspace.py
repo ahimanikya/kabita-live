@@ -18,5 +18,10 @@ def render_editor_workspace(root):
     issues=json.loads((root/"content/editions/index.json").read_text())
     routes={p['id']:p['route'] for p in json.loads((root/'assets/reading-all.json').read_text())['poems']}
     for issue in issues: issue['poem_routes']=[routes.get(i,f'poem-{i}.html') for i in issue.get('poem_ids',[])]
+    for issue in issues:
+        if issue['number'] >= 50:
+            folder=root/'content/editions'/f"issue-{issue['number']}"
+            issue['writer_ids']=[json.loads((folder/f'poem-{i}.json').read_text())['writer_id']
+                                 for i in issue.get('listed_poem_ids',issue['poem_ids'])]
     with (root/"assets/editor-workspace-data.mjs").open("a") as f:
         f.write("export const publishedIssues="+json.dumps(issues,ensure_ascii=False)+";\n")

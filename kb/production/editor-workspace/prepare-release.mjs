@@ -32,6 +32,13 @@ export async function prepare(month,revision){
  if((await h.request(api+'/editorPublications/'+month,{token,allowed:[404]})).status!==404)throw Error('This edition is already published.');
  const current=await fetchDoc(path),approval=await fetchDoc('editorReleaseReviews/'+month+'-'+revision);
  const draft=verifyRevision(current,approval,month,revision);
+ if(month!=='toshali-2027' && month>='2027-01'){
+  const issues=JSON.parse(readFileSync(resolve(site,'content/editions/index.json')));
+  const previous=issues.find(i=>i.number===draft.issue-1);
+  if(!previous)throw Error('Publish the preceding issue before checking returning poets.');
+  const ids=new Set((previous.listed_poem_ids||previous.poem_ids).map(i=>'writer-'+JSON.parse(readFileSync(resolve(site,'content/editions/issue-'+previous.number,'poem-'+i+'.json'))).writer_id));
+  if(draft.poems.some(p=>p.kind==='poem'&&ids.has(p.authorId)))throw Error('A selected poet appeared in the preceding edition. Recheck the author before production.');
+ }
  const output=resolve(root,'kb/artifacts/editor-releases',month,'revision-'+revision);if(existsSync(output))throw Error('This candidate already exists. Preserve it and compare its recorded hashes before preparing another.');
  if(!draft.coverArtwork && !existsSync(resolve(site,draft.coverReference)))throw Error('The complete cover file is missing.');
  const writers=JSON.parse(readFileSync(resolve(site,'data/writer-profiles.json')));const numbers=[];const scan=p=>{for(const e of readdirSync(p,{withFileTypes:true})){const name=join(p,e.name);if(e.isDirectory())scan(name);else if(/^poem-\d+\.json$/.test(e.name))numbers.push(Number(e.name.match(/\d+/)[0]));else if(p.endsWith('anthologies')&&e.name.endsWith('.json')){const d=JSON.parse(readFileSync(name));numbers.push(...(d.poems||[]).map(p=>p.id));}}};scan(resolve(site,'content'));

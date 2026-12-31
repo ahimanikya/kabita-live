@@ -38,3 +38,16 @@ test('no stale fallback, article conversion, incomplete review or mismatched upl
  for(const change of [{cover:null},{revision:3},{cover:{...cover,src:'assets/stale.webp'}}])
    assert.throws(()=>contentPackage(draft,{...params,...change}));
 });
+
+test('prose with an image survives production separately from all 20 poem IDs',()=>{
+ const article={...entry,id:'essay',kind:'article',category:'Book review',notes:'private note',text:'Body\n\nSecond',
+  preparation:{artwork:{...art,path:art.path.replace('/cover/','/essay/')}}};
+ const mixed={...draft,poems:[draft.poems[0],article,...draft.poems.slice(1)]};
+ const image={src:'assets/poem-art/studio/2027-01/revision-2/essay.webp',width:500,height:600};
+ assert.throws(()=>contentPackage(mixed,params),/article image/);
+ const {operations}=contentPackage(mixed,{...params,artwork:{essay:image}});
+ const prose=operations.find(o=>o.path.endsWith('issue-51-article-1.json')).value;
+ assert.equal(prose.text,article.text);assert.equal(prose.artwork.credit,art.credit);
+ assert.doesNotMatch(JSON.stringify(operations),/private note|editor-artwork/);
+ assert.deepEqual(operations.find(o=>o.path.endsWith('edition.json')).value.poem_ids,Array.from({length:20},(_,i)=>900+i));
+});

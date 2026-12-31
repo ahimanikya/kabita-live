@@ -41,3 +41,14 @@ export async function chooseMonth(cloud, defaultMonth, now = new Date()) {
   const choice = editable.find(row => row.month >= current) || editable[editable.length - 1];
   return {month: choice?.month || defaultMonth, options};
 }
+
+// Only confirmed central identities establish a repeat across scripts.
+export function previousPoets(draft, issues) {
+  if (!draft || draft.month < '2027-01' || draft.month === 'toshali-2027') return [];
+  const previous = issues.find(x => x.number === draft.issue - 1);
+  const ids = new Set((previous?.writer_ids || []).map(id => 'writer-' + id));
+  return draft.poems.filter(p => p.kind !== 'article' && ids.has(p.authorId)).map(p => ({
+    id:p.id, field:'author-search', kind:'content',
+    message:p.poet+' appeared in issue '+previous.number+'. Check the credit or choose another poet for this month.'
+  }));
+}

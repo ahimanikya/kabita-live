@@ -55,3 +55,12 @@ test('publication read errors never silently unlock a draft', async () => {
   await assert.rejects(chooseMonth({...cloud, publication: async () => { throw Error('Unavailable'); }},
     '2026-12', beforeMidnight), /Unavailable/);
 });
+
+import {previousPoets} from '../assets/editor-months.mjs';
+test('previous issue poet cannot repeat in another language, but prose is separate',()=>{
+ const issues=[{number:50,writer_ids:[37]}];
+ const d={month:'2027-01',issue:51,poems:[{kind:'poem',authorId:'writer-37',id:'odia',poet:'ଜୟନ୍ତିକା'},{kind:'article',authorId:'writer-37',id:'review'},{id:'new',poet:'Jayantika',authorId:'new-1'}]};
+ assert.deepEqual(previousPoets(d,issues).map(t=>t.id),['odia']);
+ assert.deepEqual(previousPoets({...d,issue:52},issues),[]);
+ assert.deepEqual(previousPoets({...d,month:'toshali-2027'},issues),[]);
+});
