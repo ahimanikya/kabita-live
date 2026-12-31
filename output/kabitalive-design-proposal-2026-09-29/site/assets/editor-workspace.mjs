@@ -6,8 +6,8 @@ import {commentsList,statisticsList} from './editor-studio-lists.mjs';
 import {reportDescription,appendAudienceSummary} from './editor-statistics-summary.mjs';
 import {issueStatistics} from './editor-issue-statistics.mjs';
 import {editableIssue} from './editorial-policy.mjs';
-import {saveRecovery,readRecovery,clearRecovery,recoveryKey,preserveCopy,listCopies} from './editor-recovery.mjs?v=visual1';
-import {visualReview,requiresIssueArt,hasPortrait,blank,anthology,isAnthology,validate,blockers,checks,move,newEntry,needsEditorial,requestReview,reviewProblems,preparationTasks,contentStatus,filterContents,authorDirectory,validateAuthor,contentCategories,draftCategories,normalizeCategory,categoryKey,validatePortraitFile} from './editor-workspace-model.mjs?v=visual1';
+import {saveRecovery,readRecovery,clearRecovery,recoveryKey,preserveCopy,listCopies} from './editor-recovery.mjs?v=case1';
+import {portraitInitial,isCapsTitle,titleTasks,titleChecks,visualReview,requiresIssueArt,hasPortrait,blank,anthology,isAnthology,validate,blockers,checks,move,newEntry,needsEditorial,requestReview,reviewProblems,preparationTasks,contentStatus,filterContents,authorDirectory,validateAuthor,contentCategories,draftCategories,normalizeCategory,categoryKey,validatePortraitFile} from './editor-workspace-model.mjs?v=case1';
 import {authors,defaults,coverSvg,publishedIssues} from './editor-workspace-data.mjs';
 let masterCategories=[],contentsFilters={};
 let sharedAuthors=[],directoryCursor='',directoryLoaded=false,directoryLoading=false,authorEditing=null,authorBusy=false;
@@ -64,6 +64,42 @@ function field(parent,obj,key,label,{area=false,type='text',required=false,cls='
  if(key.startsWith('editorial'))syncApproval('editorialChecked');
  if(['coverReference','coverStory'].includes(key))syncApproval('coverChecked');if(['text','title','language'].includes(key)&&obj.id){obj.proofread=false;obj.translations=false;obj.art=false;}if(['poet','authorBio'].includes(key)&&obj.id)obj.profile=false;if(key.startsWith('editorial'))draft.editorialChecked=false;if(['coverStory','coverReference'].includes(key))draft.coverChecked=false;if(obj.authorId?.startsWith('new-')&&['poet','authorBio'].includes(key))for(const entry of draft.poems)if(entry.authorId===obj.authorId){entry[key]=obj[key];entry.profile=false;}changed();if(key==='theme')renderCoverTheme();if(key==='title')$('page-name').textContent=input.value||'Untitled entry';});input.addEventListener('change',()=>{nav();});parent.append(l,input);return input;}
 function check(parent,obj,key,label){const l=node('label',undefined,'choice'),i=node('input');i.type='checkbox';i.name=key;i.checked=obj[key];i.addEventListener('change',()=>{remember();obj[key]=i.checked;changed();});l.append(i,document.createTextNode(label));parent.append(l);}
+function bindTitleChecks(page){
+ if(preview||publishedReadOnly||!requiresIssueArt(draft))return;
+ for(const c of titleChecks(draft).filter(c=>c.id===page)){
+  const input=$(c.field);if(!input)continue;
+  const box=node('div',undefined,'title-case-check'),label=node('label',undefined,'choice'),keep=node('input');
+  const message=node('span','This title is in all caps. Edit it above or confirm the author’s choice.');
+  message.id=c.field+'-caps-note';message.setAttribute('role','status');
+  keep.type='checkbox';keep.checked=c.kept;
+  label.append(keep,document.createTextNode(' Keep this title in all caps'));
+  box.append(message,label);input.after(box);
+  const sync=()=>{box.hidden=!isCapsTitle(input.value);};
+  input.addEventListener('input',()=>{
+   if(c.owner[c.key]!==undefined){delete c.owner[c.key];keep.checked=false;changed();}
+   sync();
+  });
+  keep.addEventListener('change',()=>{
+   remember();
+   if(keep.checked)c.owner[c.key]=input.value;else delete c.owner[c.key];
+   changed();
+  });
+  sync();
+ }
+}
+function showTitleReview(root,d){
+ for(const item of titleChecks(d).filter(c=>c.flag)){
+  root.append(node('p',item.kept?'Intentional capitals · '+item.title:'All-caps title needs review · '+item.title,'hint'));
+ }
+}
+function proofByline(p){
+ const line=node('p',p.poet||'Choose author','byline');
+ if(requiresIssueArt(draft)&&p.poet&&![...authors,...sharedAuthors].some(a=>a.id===p.authorId&&hasPortrait(a))){
+  const mark=node('span',portraitInitial(p.poet),'studio-author-initial');
+  mark.setAttribute('aria-hidden','true');line.prepend(mark);
+ }
+ return line;
+}
 function authorPicker(parent,p){
  const authorContainer=parent;
  const assigned=!!(p.authorId&&p.poet);
@@ -72,14 +108,17 @@ function authorPicker(parent,p){
  chooser.append(node('summary',assigned?'Change author':'Choose author'));
  if(assigned){
   const selectedAuthor=node('div',undefined,'selected-author');
+  if(requiresIssueArt(draft)&&![...authors,...sharedAuthors].some(a=>a.id===p.authorId&&hasPortrait(a))){
+   const mark=node('span',portraitInitial(p.poet),'studio-author-initial');mark.setAttribute('aria-hidden','true');selectedAuthor.append(mark);
+  }
   selectedAuthor.append(button(p.poet,()=>visitAuthor(p)));
   parent.append(selectedAuthor);
   chooser.addEventListener('toggle',()=>{if(chooser.open)search.focus();});
  }
  if(requiresIssueArt(draft)&&p.authorId&&!hasPortrait([...authors,...sharedAuthors].find(a=>a.id===p.authorId&&hasPortrait(a)))){
   const box=node('section',undefined,'review-group');box.id='portrait-review';box.tabIndex=-1;
-  box.append(node('strong','Author portrait missing'),node('p','Use a photograph with permission. If none is available, explain why initials should be used.','hint'),button('Open author profile',()=>visitAuthor(p)));
-  const reason=field(box,p,'portraitException','Reason for using initials',{area:true});
+  box.append(node('strong','Author portrait missing'),node('p','Use a photograph with permission. If none is available, explain why a single initial should be used.','hint'),button('Open author profile',()=>visitAuthor(p)));
+  const reason=field(box,p,'portraitException','Reason for using a single initial',{area:true});
   reason.value=p.portraitException||'';reason.maxLength=1000;
   parent.append(box);
  }
@@ -130,10 +169,10 @@ async function renderRelease(paper){
   continue;
  }
  if(actor!==who||selected!=='release'||!status.isConnected)return;
- const missing=issueTasks(value,directory);appendImageReview(group,value,directory);group.append(node('p',missing.length?missing.length+' preparation items remaining':'Preparation complete'));
+ const missing=issueTasks(value,directory);appendImageReview(group,value,directory);showTitleReview(group,value);group.append(node('p',missing.length?missing.length+' preparation items remaining':'Preparation complete'));
  if(value.editorialGenerated&&!value.editorialChecked)group.append(node('p','Studio drafted this editorial. Review the wording, byline and translations before approval.'));
  group.append(button('Open edition',()=>operation(async()=>{await openIssue(row.key);selected='review';render();})));const approve=button('Approve for production',async()=>{approve.disabled=true;try{await cloud.approveRevision(row.key,row.revision);status.textContent='Revision approved for production. Website publication remains separate.';}catch(e){status.textContent=e.message;}finally{approve.disabled=false;}});approve.disabled=missing.length>0;group.append(approve);
- group.append(button('Download approved handoff',async()=>{try{const approval=await cloud.approvedRevision(row.key,row.revision);const latest=await cloud.load(row.key);if(!approval||latest?.revision!==row.revision||latest.draftJson!==approval.draftJson)throw Error('Approval is missing or stale. Review the latest submitted revision.');const approved=validate(JSON.parse(approval.draftJson));cloud.assertReviewIdentity(approved,row.key,latest);await cloud.verifyIssueImages(approved);download({format:'kabita-production-handoff-v1',month:row.key,revision:row.revision,draft:validate(JSON.parse(approval.draftJson)),approval:{by:approval.approvedBy,purpose:approval.purpose}},'kabita-'+row.key+'-revision-'+row.revision+'.json');status.textContent='Downloaded for the protected release workflow.';}catch(e){status.textContent=e.message;}}));paper.append(group);}
+ group.append(button('Download approved handoff',async()=>{try{const approval=await cloud.approvedRevision(row.key,row.revision);const latest=await cloud.load(row.key);if(!approval||latest?.revision!==row.revision||latest.draftJson!==approval.draftJson)throw Error('Approval is missing or stale. Review the latest submitted revision.');const approved=validate(JSON.parse(approval.draftJson));cloud.assertReviewIdentity(approved,row.key,latest);if(titleTasks(approved).length)throw Error('Review all-caps titles before downloading this edition.');await cloud.verifyIssueImages(approved);download({format:'kabita-production-handoff-v1',month:row.key,revision:row.revision,draft:validate(JSON.parse(approval.draftJson)),approval:{by:approval.approvedBy,purpose:approval.purpose}},'kabita-'+row.key+'-revision-'+row.revision+'.json');status.textContent='Downloaded for the protected release workflow.';}catch(e){status.textContent=e.message;}}));paper.append(group);}
  paper.append(node('p','Approval here prepares a specific revision. Website publication uses the protected owner-approved release workflow.','hint'));const workflow=node('a','Open publishing workflow ↗');workflow.href='https://github.com/ahimanikya/kabita-live/actions/workflows/publish-site.yml';workflow.target='_blank';workflow.rel='noopener';workflow.setAttribute('aria-label','Open publishing workflow in a new tab');paper.append(workflow);
  }catch(e){status.textContent=e.message||'Submitted editions could not load.';}
 }
@@ -181,6 +220,7 @@ function openReviewTask(task){
 }
 function renderReview(paper){
  paper.append(node('h2','Review before sending'));
+ for(const item of titleChecks(draft).filter(c=>c.kept))paper.append(node('p','Intentional capitals · '+item.title,'hint'));
  if(requiresIssueArt(draft))paper.append(button('Refresh portrait checks',()=>operation(async()=>{const current=draft;await refreshIssueAuthors(current);if(draft===current&&selected==='review')render();})));
  for(const reason of visualReview(draft,[...authors,...sharedAuthors]).exceptions)paper.append(node('p','Image exception · '+reason,'hint'));
  const actions=node('div',undefined,'actions review-actions');
@@ -224,7 +264,7 @@ function readingProof(paper){
   if(!publishedReadOnly)section.append(button('Edit editorial',()=>goPage('editorial')));
   addLink(draft.editorialTitle||'Editorial',section);
  }
- for(const p of draft.poems){const section=node('section',undefined,'proof-entry');section.lang=p.language;section.append(node('h2',p.title||'Untitled'),node('p',p.poet||'Choose author','byline'),node('span',''));appendPoemProof(section,p,{blob:a=>cloud.artworkBlob(a)});if(!publishedReadOnly)section.append(button('Edit '+(p.title||'this entry'),()=>goPage(p.id)));addLink((p.title||'Untitled')+' — '+(p.poet||'Choose author'),section);}
+ for(const p of draft.poems){const section=node('section',undefined,'proof-entry');section.lang=p.language;section.append(node('h2',p.title||'Untitled'),proofByline(p),node('span',''));appendPoemProof(section,p,{blob:a=>cloud.artworkBlob(a)});if(!publishedReadOnly)section.append(button('Edit '+(p.title||'this entry'),()=>goPage(p.id)));addLink((p.title||'Untitled')+' — '+(p.poet||'Choose author'),section);}
 }
 function publicationLabel(d){return isAnthology(d)?'Toshali Anthology of Poetry 2027':`${monthName(d.month)} · Issue ${d.issue}`;}
 function monthName(month){if(month==='toshali-2027')return 'Toshali Anthology 2027';return new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'));}
@@ -279,6 +319,7 @@ function render(){$('edition-actions').hidden=selected==='release';const inbox=s
    else editEditorialArt(paper,draft,{...imageOptions('editorial'),change:editorialChange});
   }
   editEditorialPreparation(paper,draft,{change:editorialChange});
+  bindTitleChecks('editorial');
   check(pf,draft,'editorialChecked',isAnthology(draft)?'Introduction approved, or omission agreed':'Editorial, byline and translations reviewed');
   if(!isAnthology(draft)){
    const approval=pf.querySelector('[name=editorialChecked]');
@@ -302,7 +343,8 @@ function render(){$('edition-actions').hidden=selected==='release';const inbox=s
   type.onchange=()=>{remember();p.kind=type.value;p.selected=false;changed();render();$('entry-type').focus();};
   paper.append(label,type);
  }
-  if(preview){const title=node('h2',p.title),body=node('div',p.text,'verse');title.lang=body.lang=p.language;paper.append(title,node('p',p.poet,'byline'),body,node('p',p.credits,'hint'));}else{const f=form(paper);field(f,p,'title',p.kind==='article'?'Article title':'Poem title',{cls:'title',required:true,lang:p.language});const authorBox=node('div',undefined,'entry-author');authorPicker(authorBox,p);f.append(authorBox);const metadata=node('div',undefined,'entry-metadata'),languageBox=node('div'),categoryBox=node('div');languagePicker(languageBox,p);categoryPicker(categoryBox,p);metadata.append(languageBox,categoryBox);f.append(metadata);const verse=field(f,p,'text',p.kind==='article'?'Article text':'Poem text',{area:true,required:true,lang:p.language});verse.spellcheck=false;verse.setAttribute('autocorrect','off');field(pf,p,'credits','Translator / additional credits');}
+  if(preview){const title=node('h2',p.title),body=node('div',p.text,'verse');title.lang=body.lang=p.language;paper.append(title,proofByline(p),body,node('p',p.credits,'hint'));}else{const f=form(paper);field(f,p,'title',p.kind==='article'?'Article title':'Poem title',{cls:'title',required:true,lang:p.language});const authorBox=node('div',undefined,'entry-author');authorPicker(authorBox,p);f.append(authorBox);const metadata=node('div',undefined,'entry-metadata'),languageBox=node('div'),categoryBox=node('div');languagePicker(languageBox,p);categoryPicker(categoryBox,p);metadata.append(languageBox,categoryBox);f.append(metadata);const verse=field(f,p,'text',p.kind==='article'?'Article text':'Poem text',{area:true,required:true,lang:p.language});verse.spellcheck=false;verse.setAttribute('autocorrect','off');field(pf,p,'credits','Translator / additional credits');}
+  bindTitleChecks(p.id);
   field(pf,p,'source','Submission reference or source',{required:true});field(pf,p,'notes','Production notes',{area:true});const list=node('fieldset');list.append(node('legend','Preparation checks'));for(const k of checks)check(list,p,k,labels[k]);pf.append(list);const actions=node('div',undefined,'actions');actions.append(button('Remove entry',()=>{if(!confirm('Remove this entry from this draft? Undo edit can restore it.'))return;remember();draft.poems=draft.poems.filter(x=>x.id!==p.id);selected='contents';changed();render();}));editPreparation(paper,p,{...imageOptions(p.id),change:fn=>{
     if(publishedReadOnly||conflict||!draft.poems.includes(p))throw Error('Reopen this entry before saving.');
     remember();fn();syncApproval('art');changed();
@@ -384,7 +426,7 @@ $('header-account').addEventListener('focusout',e=>{
 async function signedIn(who){actor=who;showAccount(cloud.profile?.());loadDirectory(true);$('publication-picker').hidden=false;$('cloud-controls').hidden=false;$('cloud-login').hidden=true;$('header-account').hidden=false;$('cloud-logout').hidden=false;cloudSay('Opening your drafts…');const available=await chooseMonth(cloud,defaults.month);
  availableMonths=available.options;
  await openIssue(available.month,{ask:dirty});if(cloudMonth){$('studio').hidden=false;$('edition-actions').hidden=publishedReadOnly;$('management').hidden=false;$('signin-panel').hidden=true;editionState();cloudSay('');$('find-author').hidden=$('studio-home').hidden=false;showOverview();}}
-async function connect(){try{const response=await fetch('runtime-config.json',{cache:'no-store'});if(!response.ok)throw Error('Workspace configuration unavailable.');const config=await response.json();if(!config.editorWorkspace?.enabled)throw Error('Shared editing is not activated. Please contact the administrator.');cloud=await import('./editor-workspace-service.js?v=visual1');await cloud.prepare(config);$('cloud-login').disabled=false;const who=await cloud.resume?.();if(who)await signedIn(who);else cloudSay('Use your approved editorial Google account.');}catch(err){cloudSay(err.message);}}
+async function connect(){try{const response=await fetch('runtime-config.json',{cache:'no-store'});if(!response.ok)throw Error('Workspace configuration unavailable.');const config=await response.json();if(!config.editorWorkspace?.enabled)throw Error('Shared editing is not activated. Please contact the administrator.');cloud=await import('./editor-workspace-service.js?v=case1');await cloud.prepare(config);$('cloud-login').disabled=false;const who=await cloud.resume?.();if(who)await signedIn(who);else cloudSay('Use your approved editorial Google account.');}catch(err){cloudSay(err.message);}}
 $('cloud-login').addEventListener('click',()=>operation(async()=>signedIn(await cloud.login())));
 $('cloud-month-form').addEventListener('submit',e=>{e.preventDefault();operation(()=>openIssue($('cloud-month').value));});
 async function saveNow(){try{await saveShared();}catch(e){note(e.message);$('notice').focus();}}

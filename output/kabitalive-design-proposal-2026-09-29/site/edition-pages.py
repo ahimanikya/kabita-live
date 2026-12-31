@@ -1,4 +1,4 @@
-from home_features import january_avatar
+from home_features import byline_avatar
 from writer_names import writer_search_names
 from poem_reader import render_reader
 from reader_icons import quiet_reader_icon, reader_action_icon
@@ -61,8 +61,10 @@ def edition_poet(p,show_issue=False):
             asset=str(small.relative_to(R));srcset=f' srcset="{e(str(retina.relative_to(R)))} 2x"'
         picture=f'<img src="{e(asset)}"{srcset} width="56" height="56" alt="" loading="lazy" decoding="async">'
     else:
-        initials=''.join(word[0] for word in name.split()[:2]) if ident else '—'
-        picture=january_avatar(p) or f'<span class="edition-poet-initials" aria-hidden="true">{e(initials)}</span>'
+        picture=byline_avatar(p,name)
+        if not picture:
+            initials=''.join(word[0] for word in name.split()[:2]) if ident and (p.get('edition') or 0)<52 else '—'
+            picture=f'<span class="edition-poet-initials" aria-hidden="true">{e(initials)}</span>'
     portrait=(f'<a class="edition-poet-portrait" href="{route}" aria-label="About {e(name)}">{picture}</a>' if route else f'<span class="edition-poet-portrait">{picture}</span>')
     byline=f'<a href="{route}">{e(name)}</a>' if route else e(name)
     if show_issue and p['edition']:
@@ -166,7 +168,7 @@ def reader_icon(name):
 def poem_byline(p):
     if not p['writer_id']:
         name=e(p.get('author') or 'Author not recorded')
-        avatar=january_avatar(p,reader=True)
+        avatar=byline_avatar(p,p.get('author') or '',reader=True)
         if avatar:
             name=f'<span class="jan-byline">{avatar}<span class="jan-name">{name}</span></span>'
         return '<p class="byline poem-byline">'+name+'</p>'
@@ -182,6 +184,8 @@ def poem_byline(p):
     elif asset:
         if not (R/asset).is_file():raise ValueError(f'Missing poet portrait: {asset}')
         portrait=f'<img class="poem-poet-portrait" src="{e(asset)}" width="56" height="56" alt="" decoding="async">'
+    elif avatar:=byline_avatar(p,p['author'],reader=True):
+        return f'<p class="byline poem-byline"><a class="jan-byline" href="{route}">{avatar}<span class="jan-name">{e(p["author"])}</span></a></p>'
     else:portrait=''
     return f'<p class="byline poem-byline"><a href="{route}">{portrait}<span>{e(p["author"])}</span></a></p>'
 

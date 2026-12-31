@@ -396,3 +396,7 @@ body :is(button,nav a,.pages a,.pages select,.topbar select,.topbar a:not(.brand
 @media(max-width:650px){
  .topbar .app-account :is(#find-author,#studio-home,#editor-install-open){font-size:0}
 }
+
+.title-case-check:not([hidden]){margin:.5rem 0 1rem;padding:.7rem 1rem;border-inline-start:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent);font-size:.95rem}
+.title-case-check .choice{margin:.4rem 0 0}
+.studio-author-initial{display:inline-grid;place-items:center;width:2.5rem;height:2.5rem;margin-inline-end:.6rem;border-radius:50%;background:var(--accent);color:white;font-weight:600;vertical-align:middle}

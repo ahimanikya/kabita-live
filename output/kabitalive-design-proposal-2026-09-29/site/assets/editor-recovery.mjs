@@ -1,4 +1,4 @@
-import {validate} from './editor-workspace-model.mjs?v=visual1';
+import {validate} from './editor-workspace-model.mjs?v=case1';
 const prefix='kabita-editor-recovery-v1:';
 export function recoveryKey(actor,month){return prefix+encodeURIComponent(actor)+':'+month;}
 export function saveRecovery(storage,actor,draft,revision,now=Date.now()){const value={actor,month:draft.month,revision,at:now,draft:validate(draft)};storage.setItem(recoveryKey(actor,draft.month),JSON.stringify(value));}

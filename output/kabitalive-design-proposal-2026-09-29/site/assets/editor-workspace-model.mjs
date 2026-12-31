@@ -25,7 +25,12 @@ export function validate(d){
   if(typeof p.portraitException!=='string'||p.portraitException.length>1000)throw Error('Invalid portrait exception.');
   if(p.portraitException&&q.authorId)q.portraitException=p.portraitException;
  }
- return q;});return out;
+ return q;});
+ for(const c of titleChecks(out)){
+  const source=c.owner===out?d:d.poems[out.poems.indexOf(c.owner)];
+  if(c.flag&&source[c.key]===c.title)c.owner[c.key]=c.title;
+ }
+ return out;
 }
 export function blockers(d,directory){return preparationTasks(d,directory).map(t=>t.message);}
 export function move(d,id,delta){const i=d.poems.findIndex(p=>p.id===id),j=i+delta;if(i>=0&&j>=0&&j<d.poems.length)[d.poems[i],d.poems[j]]=[d.poems[j],d.poems[i]];return d;}
@@ -110,9 +115,35 @@ export function visualReview(d,directory=[]){
   if(!p.authorId||portraits.has(p.authorId))continue;
   const name=p.poet.trim()||p.title.trim()||'Unnamed author';
   if(p.portraitException?.trim())exceptions.push(name+' · '+p.portraitException.trim());
-  else tasks.push({id:p.id,field:'portrait-review',kind:'preparation',message:name+' needs a portrait. Add a photograph in Authors or document why it is unavailable.'});
+  else tasks.push({id:p.id,field:'portrait-review',kind:'preparation',message:name+' needs a portrait. Add a photograph in Authors or explain why a single initial should be used.'});
  }
  return {tasks,exceptions};
+}
+export function isCapsTitle(title){
+ // Uncased scripts, punctuation and digits alone do not indicate a casing problem.
+ return /\p{Lu}/u.test(title)&&!/[\p{Ll}\p{Lt}]/u.test(title);
+}
+export function portraitInitial(name){
+ const text=String(name||'').normalize('NFC').replace(/^[^\p{L}]+/u,'');
+ if(!text)return '';
+ const first=typeof Intl.Segmenter==='function'
+  ?new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)[Symbol.iterator]().next().value.segment
+  :text.match(/^.[\p{M}]*/u)[0];
+ const upper=first.toUpperCase();
+ return [...upper].length===[...first].length?upper:first;
+}
+export function titleChecks(d){
+ if(!requiresIssueArt(d))return [];
+ const items=d.poems.map(p=>({id:p.id,field:'field-title',owner:p,key:'keepCapsTitle',title:p.title,label:p.kind==='article'?'Article':'Poem'}));
+ items.push({id:'editorial',field:'field-editorialTitle',owner:d,key:'keepCapsEditorial',title:d.editorialTitle,label:'Editorial'});
+ for(const lang of ['en','or','hi']){
+  const v=d.editorialPreparation?.variants?.[lang];
+  if(lang!==d.editorialLanguage)items.push({id:'editorial',field:'editorial-translation-'+lang,owner:d,key:'keepCapsTranslation_'+lang,title:v?.title||'',label:'Editorial ('+lang+')'});
+ }
+ return items.map(({owner,key,title,...item})=>({...item,title,owner,key,flag:isCapsTitle(title),kept:owner[key]===title&&isCapsTitle(title)}));
+}
+export function titleTasks(d){
+ return titleChecks(d).filter(c=>c.flag&&!c.kept).map(({id,field,title,label})=>({id,field,kind:'preparation',message:label+' title “'+title+'” is in all caps. Edit the title or confirm the capitalization is intentional.'}));
 }
 export function preparationTasks(d,directory){
  const tasks=reviewProblems(d).map(p=>({...p,kind:'content'}));
@@ -120,7 +151,7 @@ export function preparationTasks(d,directory){
  else if(!d.coverChecked)tasks.push({id:'cover',field:'coverChecked',message:'Review the cover.',kind:'preparation'});
  if(!d.editorialChecked)tasks.push({id:'editorial',field:'editorialChecked',message:needsEditorial(d)?'Write an editorial or let Studio draft it on submission.':isAnthology(d)?'Review the introduction or confirm its omission.':'Review the editorial, byline and translations.',kind:'preparation'});
  for(const gap of editorialGaps(d))tasks.push({id:'editorial',...gap,kind:'preparation'});
- tasks.push(...visualReview(d,directory).tasks);
+ tasks.push(...titleTasks(d),...visualReview(d,directory).tasks);
  const names={selected:'editor selection',rights:'permission and credits',proofread:'original text',profile:'author identity',art:'artwork or text-only exception'};
  d.poems.forEach((p,i)=>{for(const gap of preparationGaps(p))tasks.push({id:p.id,field:gap.field,message:`${p.title.trim()||'Poem '+(i+1)}: ${gap.message}`,kind:'preparation'});for(const k of checks)if(!p[k])tasks.push({id:p.id,field:k,message:`${p.title.trim()||'Poem '+(i+1)}: review ${names[k]}.`,kind:'preparation'});});
  return tasks;

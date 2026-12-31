@@ -1,6 +1,7 @@
 """Recent homepage originals; source excerpts stay in publication records."""
 from html import escape, unescape
 import json
+import unicodedata
 
 
 # Approved Issue 51 bylines without linked profiles, keyed by poem ID.
@@ -20,6 +21,40 @@ def january_avatar(p, *, reader=False):
     color=('sea','ochre','rose')[(ident-881)%3]
     lang='or' if ident<883 else 'en'
     return f'<span aria-hidden="true" class="jan-mark jan-{color}" lang="{lang}">{_JANUARY_MARKS[ident]}</span>'
+
+
+def byline_initial(name):
+    """Keep vowel signs and virama-linked consonants with the first letter."""
+    initial=''
+    linked=False
+    for char in unicodedata.normalize('NFC', name):
+        if not initial:
+            if char.isalpha():
+                upper=char.upper()
+                initial=upper if len(upper)==1 else char
+        elif unicodedata.category(char).startswith('M'):
+            initial+=char
+            linked=linked or unicodedata.combining(char)==9  # Virama
+        elif linked and char=='\u200d':
+            initial+=char
+        elif linked and char.isalpha():
+            initial+=char
+            linked=False
+        else:
+            break
+    return initial
+
+
+def byline_avatar(p, name, *, reader=False):
+    if (p.get('edition') or 0)<52:
+        return january_avatar(p, reader=reader)
+    initial=byline_initial(name)
+    if not initial:
+        return ''
+    script=unicodedata.name(initial[0], '').split(' ')[0]
+    lang={'ORIYA':'or','DEVANAGARI':'hi'}.get(script,'en')
+    color=('sea','ochre','rose')[ord(initial[0])%3]
+    return f'<span aria-hidden="true" class="jan-mark jan-{color}" lang="{lang}">{escape(initial)}</span>'
 
 
 def render_home_features(root, issue, source_poems, profile_routes, sample_routes, format_excerpt, *, editions=()):
@@ -58,7 +93,7 @@ def render_home_features(root, issue, source_poems, profile_routes, sample_route
             retina=f.get('portrait_2x')
             srcset=f' srcset="{escape(portrait)} 1x, {escape(retina)} 2x"' if retina else ''
             picture=f'<a class="card-portrait" href="{profile}" aria-label="Meet {escape(author)}"><img src="{escape(portrait)}"{srcset} alt="" width="64" height="64" loading="lazy" decoding="async"></a>'
-        elif avatar:=january_avatar(p):
+        elif avatar:=byline_avatar(p,author):
             picture=f'<span class="card-portrait">{avatar}</span>'
         excerpt=format_excerpt(unescape(f.get('excerpt',p['text'])),lang)
         card=(f'<article class="language-card" data-featured-poem="{ident}" data-lang="{lang}"><div class="language-label"><span lang="{lang}">{labels[lang]}</span></div>'
