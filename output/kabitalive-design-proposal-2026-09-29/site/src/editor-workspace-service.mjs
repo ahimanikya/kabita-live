@@ -6,7 +6,8 @@ import{initializeApp,deleteApp}from'firebase/app';
 import{initializeAuth,browserLocalPersistence,browserSessionPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signOut}from'firebase/auth';
 import*as s from'firebase/firestore';
 import{getStorage,ref,uploadBytes,getBlob}from'firebase/storage';
-import{validatePortrait,validatePortraitFile}from'../assets/editor-workspace-model.mjs';
+import {authors as publishedAuthors} from '../assets/editor-workspace-data.mjs';
+import{requiresIssueArt,visualReview,hasPortrait,validatePortrait,validatePortraitFile}from'../assets/editor-workspace-model.mjs';
 import{ensureAppCheck}from'./app-check.mjs';import{siteRuntimeAllowed}from'./vendor/utkal-responses/firebase-site.mjs';
 let app,auth,db,storage;
 function draftRef(key){if(key==='toshali-2027')return s.doc(db,'editorAnthologies',key);if(!/^20\d{2}-(0[1-9]|1[0-2])$/.test(key))throw Error('Invalid workspace.');return s.doc(db,'editorIssues',key);}
@@ -110,6 +111,55 @@ export async function reviewQueue(){
 export async function approveRevision(month,revision){
  if(auth.currentUser?.email!=='ahimanikya@gmail.com')throw Error('Owner access required.');
  const {validate,preparationTasks}=await import('../assets/editor-workspace-model.mjs');const source=draftRef(month),target=s.doc(db,'editorReleaseReviews',month+'-'+revision);
- return s.runTransaction(db,async tx=>{const current=await tx.get(source),previous=await tx.get(target),published=await tx.get(s.doc(db,'editorPublications',month));if(published.exists()||current.data()?.stage==='published')throw Error('This edition is already published.');if(current.data()?.revision!==revision)throw Error('The draft changed. Refresh and review its latest revision.');const draft=validate(JSON.parse(current.data().draftJson));if(!draft.reviewRequested||preparationTasks(draft).length)throw Error('Complete preparation checks and submit this revision first.');if(previous.exists())return previous.data();const data={month,revision,draftJson:current.data().draftJson,approvedBy:auth.currentUser.email,approvedAt:s.serverTimestamp(),purpose:'production-handoff'};tx.set(target,data);return data;});
+ return s.runTransaction(db,async tx=>{const current=await tx.get(source),previous=await tx.get(target),published=await tx.get(s.doc(db,'editorPublications',month));if(published.exists()||current.data()?.stage==='published')throw Error('This edition is already published.');if(current.data()?.revision!==revision)throw Error('The draft changed. Refresh and review its latest revision.');const draft=validate(JSON.parse(current.data().draftJson));assertReviewIdentity(draft,month,current.data());
+ const directory=await verifyIssueImages(draft,ref=>tx.get(ref));
+ if(!draft.reviewRequested||preparationTasks(draft,directory).length)throw Error('Complete preparation checks and submit this revision first.');if(previous.exists())return previous.data();const data={month,revision,draftJson:current.data().draftJson,approvedBy:auth.currentUser.email,approvedAt:s.serverTimestamp(),purpose:'production-handoff'};tx.set(target,data);return data;});
 }
 export async function approvedRevision(month,revision){const value=await s.getDocFromServer(s.doc(db,'editorReleaseReviews',month+'-'+revision));return value.exists()?value.data():null;}
+
+
+// Query just the assigned authors regardless of which directory page the editor opened.
+export async function issueAuthors(d,read=ref=>s.getDocFromServer(ref)){
+ if(!requiresIssueArt(d))return [];
+ const publishedPortraits=new Map(publishedAuthors.filter(hasPortrait).map(a=>[a.id,a]));
+ const ids=[...new Set(d.poems.map(p=>p.authorId).filter(Boolean))];
+ return Promise.all(ids.map(async id=>{
+  if(publishedPortraits.has(id))return publishedPortraits.get(id);
+  const row=await read(s.doc(db,'editorAuthors',id));
+  if(!row.exists())return {id};
+  const {name,bio,revision,portrait}=row.data();
+  return {id,name,bio,revision,portrait};
+ }));
+}
+export async function verifyIssueImages(d,read){
+ const directory=await issueAuthors(d,read);
+ const missing=visualReview(d,directory).tasks;
+ if(missing.length)throw Error(missing[0].message);
+ if(!requiresIssueArt(d))return directory;
+ await Promise.all(Object.values(d.editorialPreparation?.illustrations||{}).map(async image=>{
+  try{await decodeIssueImage(await artworkBlob(image));}catch{throw Error('Editorial illustration unavailable. Reopen Editorial and check the attached image.');}
+ }));
+ for(const a of directory){
+  if(!hasPortrait(a))continue;
+  try{
+   if(a.photo){
+    const image=new Image();image.src=a.photo;await image.decode();
+   }else{
+    const file=await portraitBlob(a.id,a.portrait);
+    if(file.size!==a.portrait.size)throw Error();
+    await decodeIssueImage(file);
+   }
+  }catch{throw Error('Could not verify the portrait for '+a.name+'. Check the author profile and try again.');}
+ }
+ return directory;
+}
+
+async function decodeIssueImage(file){
+ const url=URL.createObjectURL(file);
+ try{const image=new Image();image.src=url;await image.decode();}
+ finally{URL.revokeObjectURL(url);}
+}
+
+export function assertReviewIdentity(d,month,row){
+ if(d.month!==month||row.month!==month||row.issue!==d.issue)throw Error('Issue number or month does not match the shared draft. Reopen the correct issue before approval.');
+}

@@ -22,7 +22,19 @@ export function proofVariants(p){return [{language:p.language,label:languages[p.
 // Editorial translations share the same bounded text/credit contract as poems.
 export function validateEditorialPreparation(value={}){
  const {variants,translationException}=validatePreparation(value);
- return {variants,translationException};
+ const prep={variants,translationException};
+ if(value.illustrations!==undefined){
+  if(!value.illustrations||typeof value.illustrations!=='object'||Array.isArray(value.illustrations))throw Error('Invalid editorial illustrations.');
+  const images={};
+  for(const [slot,image] of Object.entries(value.illustrations)){
+   if(!/^editorial-[123]$/.test(slot))throw Error('Invalid editorial illustration slot.');
+   images[slot]=validateArtwork(image);
+  }
+  if(Object.keys(images).length)prep.illustrations=images;
+ }
+ const reason=bounded(value.illustrationException??'',1000,'editorial illustration exception');
+ if(reason&&!prep.illustrations)prep.illustrationException=reason;
+ return prep;
 }
 export const completeTranslation=v=>!!(v?.title.trim()&&v?.text.trim()&&v?.credit.trim());
 export function editorialGaps(d){

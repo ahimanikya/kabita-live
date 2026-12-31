@@ -4,7 +4,7 @@ import json
 
 
 # Approved Issue 51 bylines without linked profiles, keyed by poem ID.
-_JANUARY_MARKS={881:'ଅ ବେ',882:'ସୌ ପ',884:'MS',885:'RT',886:'SC',887:'N',889:'MG',894:'SC',895:'RB'}
+_JANUARY_MARKS={881: 'ଅ', 882: 'ସୌ', 884: 'M', 885: 'R', 886: 'S', 887: 'N', 889: 'M', 894: 'S', 895: 'R'}
 _JANUARY_PORTRAITS={883:'ପ୍ରତିମା ପଣ୍ଡା (ଲିପିପ୍ରଭା)',888:'Pragya Gour'}
 
 

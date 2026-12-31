@@ -1,5 +1,5 @@
 import {editImage,showImage} from './editor-image-field.mjs';
-import {languages,validatePreparation,proofVariants,validateArtwork,validateEditorialPreparation,editorialProofVariants} from './editor-preparation.mjs';
+import {languages,validatePreparation,proofVariants,validateArtwork,validateEditorialPreparation,editorialProofVariants} from './editor-preparation.mjs?v=visual1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 function button(text,fn){const b=el('button',text);b.type='button';b.onclick=fn;return b;}
 function input(parent,id,label,value,update,area=false){const l=el('label',label),n=el(area?'textarea':'input');l.htmlFor=n.id=id;n.name=id;n.value=value;n.maxLength=area?30000:500;n.oninput=()=>{try{update(n.value);n.setCustomValidity('');n.removeAttribute('aria-invalid');}catch(e){n.setCustomValidity(e.message);n.setAttribute('aria-invalid','true');n.reportValidity();}};parent.append(l,n);return n;}
@@ -28,6 +28,64 @@ export function appendPoemProof(root,p,{blob,active=()=>true}={}){
  if(prep.artwork)showImage(root,prep.artwork,blob,active);
  else root.append(el('p',prep.requestArtwork?'Image requested from production':prep.textOnlyReason?'Text-only: '+prep.textOnlyReason:'No image supplied'));
  for(const v of proofVariants(p)){const section=el('section');section.lang=v.language;section.append(el('p',v.label+(v.original?' · Original':'')));if(v.text){section.append(el('h3',v.title));const text=el('div',v.text);text.className='verse';section.append(text);if(v.credit)section.append(el('p',v.credit));}else section.append(el('p',v.exception?'Exception: '+v.exception:'Text not prepared'));root.append(section);}
+}
+
+const illustrationSlots=['editorial-1','editorial-2','editorial-3'];
+export function editEditorialArt(root,d,{change,...options}){
+ const section=el('section');
+ section.id='editorial-art';section.tabIndex=-1;
+ const hint=el('p','Add one to three illustrations for the editorial. All language versions share these images.');
+ hint.className='hint';
+ const status=el('p');status.setAttribute('role','status');status.className='hint';
+ section.append(el('h3','Editorial illustrations'),hint,status);root.append(section);
+ const get=()=>validateEditorialPreparation(d.editorialPreparation);
+ const update=fn=>change(()=>{
+  const data=get();fn(data);
+  d.editorialPreparation=validateEditorialPreparation(data);
+  d.editorialChecked=false;
+ });
+ const summaries=[];
+ for(const [i,id] of illustrationSlots.entries()){
+  const slot=el('details'),summary=el('summary');
+  slot.className='poem-preparation';
+  slot.open=i===0&&!get().illustrationException?.trim()&&!Object.keys(get().illustrations||{}).length;
+  slot.append(summary);section.append(slot);summaries.push(summary);
+  editImage(slot,{...options,id,label:'Editorial illustration '+(i+1),artwork:get().illustrations?.[id],
+   onChange:image=>{
+    update(data=>{
+     const illustrations={...data.illustrations};
+     if(image){illustrations[id]=validateArtwork(image);delete data.illustrationException;}
+     else delete illustrations[id];
+     if(Object.keys(illustrations).length)data.illustrations=illustrations;
+     else delete data.illustrations;
+    });
+    sync();
+   }});
+ }
+ const exception=el('div');
+ const reason=input(exception,'editorial-art-exception','If the editorial will run without illustrations, explain why',get().illustrationException||'',value=>{
+  update(data=>{data.illustrationException=value;});sync();
+ },true);
+ reason.maxLength=1000;section.append(exception);
+ function sync(){
+  const {illustrations={},illustrationException=''}=get();
+  const count=Object.keys(illustrations).length;
+  status.textContent=count?count+' illustration'+(count===1?'':'s')+' attached.':illustrationException.trim()?'Text-only exception recorded.':'No editorial illustration attached.';
+  summaries.forEach((summary,i)=>{
+   summary.textContent='Illustration '+(i+1)+(illustrations[illustrationSlots[i]]?' · Attached':' · Add image');
+  });
+  exception.hidden=count>0;
+  if(count)reason.value='';
+ }
+ sync();
+}
+export function appendEditorialArt(root,d,{blob,active=()=>true}={}){
+ const {illustrations={},illustrationException=''}=validateEditorialPreparation(d.editorialPreparation);
+ const section=el('section');section.append(el('h3','Editorial illustrations'));root.append(section);
+ if(!Object.keys(illustrations).length){
+  section.append(el('p',illustrationException.trim()?'Text-only exception: '+illustrationException:'No editorial illustration attached.'));
+ }
+ for(const id of illustrationSlots)if(illustrations[id])showImage(section,illustrations[id],blob,active);
 }
 
 export function editEditorialPreparation(root,d,{change}){

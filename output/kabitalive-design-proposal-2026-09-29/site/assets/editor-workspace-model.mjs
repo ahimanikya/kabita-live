@@ -1,5 +1,5 @@
 import {monthlyQuota} from './editor-months.mjs';
-import {validateArtwork,validatePreparation,preparationGaps,validateEditorialPreparation,editorialGaps} from './editor-preparation.mjs';
+import {validateArtwork,validatePreparation,preparationGaps,validateEditorialPreparation,editorialGaps} from './editor-preparation.mjs?v=visual1';
 export const checks=['selected','rights','proofread','profile','art'];
 export const blank=()=>({format:'kabita-edition-draft-v2',issue:49,month:'2026-11',theme:'',reviewRequested:false,editorialLanguage:'or',editorialTitle:'Editorial',editorialByline:'',editorialText:'',coverReference:'',coverStory:'',coverChecked:false,editorialChecked:false,categories:[],poems:[]});
 export const anthology=()=>({...blank(),format:'kabita-anthology-draft-v1',issue:2027,month:'toshali-2027',theme:'Toshali Anthology of Poetry 2027',editorialTitle:'Introduction',coverReference:'assets/editor-covers/toshali-2027-front-v1.webp',coverStory:'A quiet window and manuscript pages: a gathering of poetic voices. Prepared cover candidate; publisher and editorial review pending.'});
@@ -16,10 +16,18 @@ export function validate(d){
  }
  if(!isAnthology(d)&&d.editorialGenerated===true&&out.editorialText.trim())out.editorialGenerated=true;
  if(d.editorialPreparation!==undefined)out.editorialPreparation=validateEditorialPreparation(d.editorialPreparation);
+ for(const [slot,image] of Object.entries(out.editorialPreparation?.illustrations||{})){
+  if(isAnthology(out)||!image.path.startsWith('editor-artwork/'+out.month+'/'+slot+'/'))throw Error('Editorial image belongs to another slot or edition.');
+ }
  out.categories=normalizeCategories(d.categories??[]);const ids=new Set();out.poems=d.poems.map(p=>{if(!p||typeof p.id!=='string'||!/^[\w-]{1,80}$/.test(p.id)||ids.has(p.id)||!['or','hi','en'].includes(p.language))throw Error('Invalid or duplicate poem identity.');ids.add(p.id);const q={id:p.id,language:p.language,kind:p.kind??'poem',authorId:p.authorId??'',authorBio:p.authorBio??'',category:normalizeCategory(p.category??'')};if(!['poem','article'].includes(q.kind)||typeof q.authorId!=='string'||!/^($|writer-[0-9]+|new-[\w-]{1,70})$/.test(q.authorId)||typeof q.authorBio!=='string'||q.authorBio.length>5000)throw Error('Invalid author or content type.');for(const k of ['title','poet','text','source','credits','notes']){if(typeof p[k]!=='string'||p[k].length>30000)throw Error('An entry is missing its title, author, text or source.');q[k]=p[k];}for(const k of checks){if(typeof p[k]!=='boolean')throw Error('Invalid poem check.');q[k]=p[k];}if(p.translations!==undefined){if(typeof p.translations!=='boolean')throw Error('Invalid legacy poem check.');q.translations=p.translations;}if(p.preparation!==undefined)q.preparation=validatePreparation(p.preparation);if(q.preparation?.artwork&&(!q.preparation.artwork.path.startsWith('editor-artwork/'+out.month+'/'+q.id+'/')||q.id==='cover'))throw Error('Image belongs to another entry or edition.');
+ if(/^editorial-[123]$/.test(q.id))throw Error('This entry ID is reserved for editorial illustrations.');
+ if(p.portraitException!==undefined){
+  if(typeof p.portraitException!=='string'||p.portraitException.length>1000)throw Error('Invalid portrait exception.');
+  if(p.portraitException&&q.authorId)q.portraitException=p.portraitException;
+ }
  return q;});return out;
 }
-export function blockers(d){return preparationTasks(d).map(t=>t.message);}
+export function blockers(d,directory){return preparationTasks(d,directory).map(t=>t.message);}
 export function move(d,id,delta){const i=d.poems.findIndex(p=>p.id===id),j=i+delta;if(i>=0&&j>=0&&j<d.poems.length)[d.poems[i],d.poems[j]]=[d.poems[j],d.poems[i]];return d;}
 
 export function newEntry(kind='poem',id=crypto.randomUUID()){if(!['poem','article'].includes(kind))throw Error('Invalid content type');return {id,kind,category:'',authorId:'',authorBio:'',language:'or',title:'',poet:'',text:'',source:`editor-entered:${id}`,credits:'',notes:'',...Object.fromEntries(checks.map(k=>[k,false]))};}
@@ -82,12 +90,37 @@ export function validatePortraitFile(file){if(!file||!['image/jpeg','image/png',
 export function normalizeCategories(values){if(!Array.isArray(values)||values.length>100)throw Error('Use at most 100 categories.');const names=new Map();for(const value of values){const name=normalizeCategory(value);if(!name)throw Error('Enter a category name.');if(!names.has(categoryKey(name)))names.set(categoryKey(name),name);}return [...names.values()];}
 export function draftCategories(d){return contentCategories([...(d.poems||[]),...normalizeCategories(d.categories??[]).map(category=>({category}))]);}
 
-export function preparationTasks(d){
+// Published issues retain their original review contract. Start with February 2027.
+export const requiresIssueArt=d=>!isAnthology(d)&&d.month>='2027-02';
+export function hasPortrait(author){
+ if(author?.photo?.startsWith('assets/'))return true;
+ if(!author?.portrait)return false;
+ try{validatePortrait(author.id,author.portrait);return true;}catch{return false;}
+}
+export function visualReview(d,directory=[]){
+ const tasks=[],exceptions=[];
+ if(!requiresIssueArt(d))return {tasks,exceptions};
+ const prep=validateEditorialPreparation(d.editorialPreparation);
+ if(!prep.illustrations){
+  if(prep.illustrationException?.trim())exceptions.push('Editorial illustration · '+prep.illustrationException.trim());
+  else tasks.push({id:'editorial',field:'editorial-art',kind:'preparation',message:'Add an editorial illustration or explain why this editorial should appear without one.'});
+ }
+ const portraits=new Set(directory.filter(hasPortrait).map(a=>a.id));
+ for(const p of d.poems){
+  if(!p.authorId||portraits.has(p.authorId))continue;
+  const name=p.poet.trim()||p.title.trim()||'Unnamed author';
+  if(p.portraitException?.trim())exceptions.push(name+' · '+p.portraitException.trim());
+  else tasks.push({id:p.id,field:'portrait-review',kind:'preparation',message:name+' needs a portrait. Add a photograph in Authors or document why it is unavailable.'});
+ }
+ return {tasks,exceptions};
+}
+export function preparationTasks(d,directory){
  const tasks=reviewProblems(d).map(p=>({...p,kind:'content'}));
  if(!d.coverArtwork&&!d.coverReference.trim())tasks.push({id:'cover',field:'field-coverReference',message:'Add the cover.',kind:'preparation'});
  else if(!d.coverChecked)tasks.push({id:'cover',field:'coverChecked',message:'Review the cover.',kind:'preparation'});
  if(!d.editorialChecked)tasks.push({id:'editorial',field:'editorialChecked',message:needsEditorial(d)?'Write an editorial or let Studio draft it on submission.':isAnthology(d)?'Review the introduction or confirm its omission.':'Review the editorial, byline and translations.',kind:'preparation'});
  for(const gap of editorialGaps(d))tasks.push({id:'editorial',...gap,kind:'preparation'});
+ tasks.push(...visualReview(d,directory).tasks);
  const names={selected:'editor selection',rights:'permission and credits',proofread:'original text',profile:'author identity',art:'artwork or text-only exception'};
  d.poems.forEach((p,i)=>{for(const gap of preparationGaps(p))tasks.push({id:p.id,field:gap.field,message:`${p.title.trim()||'Poem '+(i+1)}: ${gap.message}`,kind:'preparation'});for(const k of checks)if(!p[k])tasks.push({id:p.id,field:k,message:`${p.title.trim()||'Poem '+(i+1)}: review ${names[k]}.`,kind:'preparation'});});
  return tasks;
