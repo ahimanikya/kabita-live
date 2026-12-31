@@ -38,7 +38,9 @@ class Page(HTMLParser):
                 del self.stack[n:];break
     def handle_data(self,data):
         if any(t=='title' for t,_ in self.stack):self.title.append(data)
-        if any('poem-byline' in a.get('class','').split() for _,a in self.stack):self.byline.append(data)
+        if any('poem-byline' in a.get('class','').split() for _,a in self.stack):
+            if not any(a.get('aria-hidden')=='true' for _,a in self.stack):
+                self.byline.append(data)
 
 
 def clean(value): return ' '.join(value.split())

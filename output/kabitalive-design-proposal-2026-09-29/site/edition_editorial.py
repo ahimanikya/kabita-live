@@ -40,6 +40,7 @@ def render_editorial(root, number, poems, names):
             original=' <span class="original-label" lang="en">Original</span>' if lang==original_language else ''
             parts.append(f'<a href="#editorial-{lang}" lang="{lang}" data-editorial-language="{lang}">{labels[lang]}{original}</a>')
         parts.append('</nav>')
+    vignettes = {1: ('letter', 883), 2: ('fan', 884), 3: ('corn', 892)} if number == 51 else {}
     for lang,v in variants.items():
         inline_quotes=v.get('inline_quotes',[])
         for quote in inline_quotes:
@@ -53,6 +54,10 @@ def render_editorial(root, number, poems, names):
         if data['status']=='editorial_draft':parts.append(f'<p class="editorial-status">{draft[lang]}</p>')
         for index,paragraph in enumerate(v['paragraphs']):
             parts.append('<div class="editorial-passage">')
+            if index in vignettes:
+                slug, pid = vignettes[index]
+                title = e(poems[pid]['title'], quote=True)
+                parts.append(f'<a class="etch {slug}" aria-label="{title}" href="poem-{pid}.html"><img src="assets/january51/{slug}.webp" width="360" height="240" alt=""></a>')
             parts.append(f'<p>{inline_quote_markup(paragraph,inline_quotes)}</p>')
             for q in (q for q in data.get('quotes',[]) if q['after']==index):
                 poem=poems[q['poem_id']];author=names.get(poem['writer_id'],poem['author']);quote=e(q['original']).replace('\n','<br>')

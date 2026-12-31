@@ -3,6 +3,25 @@ from html import escape, unescape
 import json
 
 
+# Approved Issue 51 bylines without linked profiles, keyed by poem ID.
+_JANUARY_MARKS={881:'ଅ ବେ',882:'ସୌ ପ',884:'MS',885:'RT',886:'SC',887:'N',889:'MG',894:'SC',895:'RB'}
+_JANUARY_PORTRAITS={883:'ପ୍ରତିମା ପଣ୍ଡା (ଲିପିପ୍ରଭା)',888:'Pragya Gour'}
+
+
+def january_avatar(p, *, reader=False):
+    if p.get('edition')!=51 or p.get('writer_id'):
+        return ''
+    ident=p['id']
+    if ident in _JANUARY_PORTRAITS and p.get('author','').strip()==_JANUARY_PORTRAITS[ident]:
+        cls=' class="poem-poet-portrait"' if reader else ''
+        return f'<img{cls} src="assets/january51/{ident}.webp" width="56" height="56" decoding="async" alt="">'
+    if ident not in _JANUARY_MARKS:
+        return ''
+    color=('sea','ochre','rose')[(ident-881)%3]
+    lang='or' if ident<883 else 'en'
+    return f'<span aria-hidden="true" class="jan-mark jan-{color}" lang="{lang}">{_JANUARY_MARKS[ident]}</span>'
+
+
 def render_home_features(root, issue, source_poems, profile_routes, sample_routes, format_excerpt, *, editions=()):
     portraits=json.loads((root/'data/writer-portraits.json').read_text())
     from writer_names import load_writer_profiles
@@ -39,6 +58,8 @@ def render_home_features(root, issue, source_poems, profile_routes, sample_route
             retina=f.get('portrait_2x')
             srcset=f' srcset="{escape(portrait)} 1x, {escape(retina)} 2x"' if retina else ''
             picture=f'<a class="card-portrait" href="{profile}" aria-label="Meet {escape(author)}"><img src="{escape(portrait)}"{srcset} alt="" width="64" height="64" loading="lazy" decoding="async"></a>'
+        elif avatar:=january_avatar(p):
+            picture=f'<span class="card-portrait">{avatar}</span>'
         excerpt=format_excerpt(unescape(f.get('excerpt',p['text'])),lang)
         card=(f'<article class="language-card" data-featured-poem="{ident}" data-lang="{lang}"><div class="language-label"><span lang="{lang}">{labels[lang]}</span></div>'
               f'<div class="card-identity">{picture}<div class="card-identity-copy"><h3 class="{lang}" lang="{lang}"><a href="{route}">{escape(unescape(p["title"]))}</a></h3>{byline}</div></div>'

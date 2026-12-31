@@ -98,6 +98,11 @@ def page(file,title,body,active='',desc=''):
  if file=='archive.html':
   art='<div class="footer-art-row" aria-hidden="true"><div class="footer-watercolor-boat"></div></div>'
   doc=doc.replace('<div class="earth-edge" aria-hidden="true"></div>',art,1).replace('class="wrap footer footer-simple"','class="wrap footer footer-simple footer-art-trial"',1).replace('</head>','<link rel="stylesheet" href="assets/footer-art-trial.css?v=3"></head>')
+ if 'jan-byline' in doc or 'assets/january51/' in doc or 'jan-mark' in doc:
+  styles='<link rel="stylesheet" href="assets/january51/bylines.css">'
+  if file=='issue-51.html':
+   styles+='<link rel="stylesheet" href="assets/january51/editorial.css">'
+  doc=doc.replace('</head>',styles+'</head>',1)
  (R/file).write_text(quiet_link_marks(doc))
 def site_art(file=None):
  slug=section_art.get(file)

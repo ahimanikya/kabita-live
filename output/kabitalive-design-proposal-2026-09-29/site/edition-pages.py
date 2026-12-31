@@ -1,3 +1,4 @@
+from home_features import january_avatar
 from writer_names import writer_search_names
 from poem_reader import render_reader
 from reader_icons import quiet_reader_icon, reader_action_icon
@@ -61,7 +62,7 @@ def edition_poet(p,show_issue=False):
         picture=f'<img src="{e(asset)}"{srcset} width="56" height="56" alt="" loading="lazy" decoding="async">'
     else:
         initials=''.join(word[0] for word in name.split()[:2]) if ident else '—'
-        picture=f'<span class="edition-poet-initials" aria-hidden="true">{e(initials)}</span>'
+        picture=january_avatar(p) or f'<span class="edition-poet-initials" aria-hidden="true">{e(initials)}</span>'
     portrait=(f'<a class="edition-poet-portrait" href="{route}" aria-label="About {e(name)}">{picture}</a>' if route else f'<span class="edition-poet-portrait">{picture}</span>')
     byline=f'<a href="{route}">{e(name)}</a>' if route else e(name)
     if show_issue and p['edition']:
@@ -164,7 +165,11 @@ def reader_icon(name):
 
 def poem_byline(p):
     if not p['writer_id']:
-        return '<p class="byline poem-byline">'+e(p.get('author') or 'Author not recorded')+'</p>'
+        name=e(p.get('author') or 'Author not recorded')
+        avatar=january_avatar(p,reader=True)
+        if avatar:
+            name=f'<span class="jan-byline">{avatar}<span class="jan-name">{name}</span></span>'
+        return '<p class="byline poem-byline">'+name+'</p>'
     ident=p['writer_id'];route=profile_routes.get(ident,f'poet-{ident}.html')
     asset=writer_portraits.get(str(ident),{}).get('src')
     if ident in (1,43):

@@ -1,0 +1,23 @@
+.jan-mark{--tint:#efe1e2;--pigment:#723750;display:inline-grid;place-items:center;width:100%;height:100%;box-sizing:border-box;flex:none;border-radius:50%;color:var(--pigment);background:linear-gradient(135deg,#ffffff4d,transparent 80%),var(--tint);box-shadow:inset 0 0 0 1px #674f4620;white-space:nowrap;font:600 1.11rem/1.15 var(--serif);letter-spacing:.015em}
+.jan-sea{--tint:#dbeae4;--pigment:#275d5b}
+.jan-ochre{--tint:#f4e5cd;--pigment:#845022}
+.jan-mark[lang=or]{font-family:var(--odia);letter-spacing:0;word-spacing:-.14em;line-height:1.4}
+.jan-byline{display:inline-flex;align-items:center;max-width:100%;gap:14px}
+.jan-byline .jan-mark{width:52px;height:52px}
+.jan-byline .jan-name{min-width:0;overflow-wrap:anywhere}
+.jan-byline .poem-poet-portrait{object-position:50% 50%}
+.site-theme .ink-feature #daily-featured-poems .card-identity{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:15px}
+.site-theme .ink-feature #daily-featured-poems .card-portrait,.site-theme .ink-feature #daily-featured-poems .card-portrait img{display:block;width:56px;height:56px;object-fit:cover;border-radius:50%;overflow:hidden}
+.site-theme .ink-feature #daily-featured-poems .byline{font:1rem/1.5 var(--ui);color:var(--muted)}
+#main .edition-contents #edition-poems .edition-poem-row,#main #edition-poems .edition-poem-row{padding-block:14px}
+@media(max-width:760px){
+#main .edition-contents #edition-poems .edition-poem-row,#main #edition-poems .edition-poem-row{grid-template-columns:46px minmax(0,1fr) 44px;align-items:center;gap:1px 12px;padding:12px 0;--edition-text-size:1.28rem}
+#main #edition-poems .edition-poem-row>.edition-poet-context{display:contents}
+#main #edition-poems .edition-poem-row>.edition-poet-context>.edition-poet-portrait{grid-column:1;grid-row:1/4;align-self:center}
+#main #edition-poems .edition-poem-row>h3{grid-column:2;grid-row:1;line-height:1.4}
+#main #edition-poems .edition-poem-row>.edition-read{grid-column:3;grid-row:1/4;align-self:center}
+#main #edition-poems .edition-poet-context>.row-author{grid-column:2;grid-row:2;font-size:1.025rem;line-height:1.43}
+#main #edition-poems .edition-poet-context>.original-language{grid-column:2;grid-row:3;font-size:.875rem;line-height:1.4}
+#main #edition-poems .mobile-original-label{display:none}
+.edition-poet-portrait .jan-mark{font-size:.96rem}
+}
