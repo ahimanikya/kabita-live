@@ -15,9 +15,31 @@ class FutureInitialTests(TestCase):
             self.assertEqual(byline_initial(name), mark)
 
     def test_historical_issues_and_january_initials(self):
-        for issue in (None, 49, 50, 51):
+        for issue in (None, 51):
             self.assertEqual(byline_avatar(dict(edition=issue,id=890,writer_id=457),'A B'),'')
         self.assertIn('>SP</span>',byline_avatar(dict(edition=51,id=882,writer_id=None),'ସୌଭାଗିନୀ ପରିଡା'))
+
+    def test_archive_only_marks_named_writers(self):
+        for issue in range(1,51):
+            poem=dict(edition=issue,id=30,writer_id=None)
+            for name in ('', 'Author not recorded','Unknown','Uncredited','Anonymous'):
+                self.assertEqual(byline_avatar(poem,name),'')
+            self.assertIn('>GB</span>',byline_avatar(poem,'Gargi Sarkhel Bagchi'))
+
+    def test_archive_homepage_portraits_take_priority_over_initials(self):
+        root=Path(__file__).resolve().parents[1]
+        for writer,name,letters in [(258,'Gargi Sarkhel Bagchi','GB'),(416,'Nutan Sarawagi','NS'),(457,'Madhusudan Mishra',None)]:
+            poem=dict(edition=10,id=246,writer_id=writer,author=name,title='Example',language='en',status='captured_full_text',text='Verse')
+            with patch('writer_names.load_writer_profiles',return_value=[]):
+                home=render_home_features(root,dict(number=10,poem_ids=[246]),{246:poem},{},{},lambda t,lang:t)
+            self.assertIn(name,home)
+            self.assertIn(f'poet-{writer}.html',home)
+            if letters:
+                self.assertIn(f'lang="en">{letters}</span>',home)
+                self.assertNotIn('<img',home)
+            else:
+                self.assertIn('<img',home)
+                self.assertNotIn('jan-mark',home)
 
     def test_january_badges(self):
         import json

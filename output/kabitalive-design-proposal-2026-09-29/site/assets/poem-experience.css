@@ -229,6 +229,7 @@
 .focus-title.after-poem:before{content:"";display:block;width:115px;height:23px;margin:0 0 12px;background:url("poetic-waterline.svg") center/contain no-repeat}
 .focus-title:not(:first-child){padding-top:16px}
 .focus-author{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:18px}
+.focus-poet-portrait.focus-initials{display:inline-grid;place-items:center;background:#efe1e2;color:#723750;font:600 16px/1 var(--serif)}
 .focus-poet-portrait{width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
 
 /* Approved closing marks: one stable variant per poem, no extra rules or motion. */

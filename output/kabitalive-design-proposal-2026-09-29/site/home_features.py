@@ -70,8 +70,13 @@ def byline_initial(name):
 
 
 def byline_avatar(p, name, *, reader=False):
-    if (p.get('edition') or 0)<52:
+    issue=p.get('edition')
+    if not issue:
+        return ''
+    if issue==51:
         return january_avatar(p, reader=reader)
+    if (name or '').strip().casefold() in {'author not recorded','unknown','unknown author','uncredited','anonymous'}:
+        return ''
     initial=byline_initial(name)
     if not initial:
         return ''
@@ -109,7 +114,10 @@ def render_home_features(root, issue, source_poems, profile_routes, sample_route
         profile=profile_routes.get(p['writer_id'],f'poet-{p["writer_id"]}.html')
         route=sample_routes.get(ident,f'poem-{ident}.html')
         byline=f'<a class="byline" href="{profile}">{escape(author)}</a>' if p['writer_id'] else f'<span class="byline">{escape(author)}</span>'
-        portrait=f.get('portrait') or portraits.get(str(p['writer_id']),{}).get('src')
+        record=portraits.get(str(p['writer_id']),{})
+        portrait=f.get('portrait') or record.get('src')
+        if record.get('kind')=='generic_artwork' and portrait in (record.get('src'),record.get('thumbnail'),record.get('thumbnail_2x')):
+            portrait=None
         picture=''
         if portrait and p['writer_id']:
             if not (root/portrait).is_file():raise ValueError(f'Missing homepage portrait: {portrait}')

@@ -48,7 +48,8 @@ def edition_poet(p,show_issue=False):
     ident=p['writer_id']
     name=(p['author'] if p.get('preserve_submitted_byline') else edition_writer_names.get(ident,p['author'].split('/')[0].strip())) or 'Author not recorded'
     route=profile_routes.get(ident,f'poet-{ident}.html') if ident else None
-    asset=writer_portraits.get(str(ident),{}).get('src')
+    record=writer_portraits.get(str(ident),{})
+    asset=None if record.get('kind')=='generic_artwork' else record.get('src')
     if ident in (1,43):
         slug='pradeep' if ident==1 else 'paresh'
         asset=next(x['portrait'] for x in json.loads((R/'editor-profiles.json').read_text()) if x['slug']==slug)
@@ -108,9 +109,14 @@ def collection_actions(route,title,kind,editorial=False):
 from poem_experience import prepare_readers, enhance_poem, encoded
 import re
 reader_portraits={}
-for p in publication_poems.values():
-    portrait=re.search(r'<img src="([^"]+)"',edition_poet(p))
-    if portrait:reader_portraits[p['writer_id']]=portrait[1]
+# An unlinked writer has no unique profile key. Keep each image with its poem.
+for poem_id,p in publication_poems.items():
+    context=edition_poet(p)
+    portrait=re.search(r'<img src="([^"]+)"',context)
+    mark=re.search(r'class="jan-mark [^"]+" lang="en">([A-Z]{2})</span>',context)
+    reader_portraits[poem_id]={'portrait':portrait[1] if portrait else ''}
+    if mark and not portrait:
+        reader_portraits[poem_id]['initials']=mark[1]
 poem_art_library={a['id']:a for a in json.loads((R/'data/poem-art-library.json').read_text())['artworks']}
 for artwork in poem_art_library.values():
     if not artwork['src'].startswith(('assets/poem-art/','assets/section-art/')) or not (R/artwork['src']).is_file():
@@ -173,7 +179,8 @@ def poem_byline(p):
             name=f'<span class="jan-byline">{avatar}<span class="jan-name">{name}</span></span>'
         return '<p class="byline poem-byline">'+name+'</p>'
     ident=p['writer_id'];route=profile_routes.get(ident,f'poet-{ident}.html')
-    asset=writer_portraits.get(str(ident),{}).get('src')
+    record=writer_portraits.get(str(ident),{})
+    asset=None if record.get('kind')=='generic_artwork' else record.get('src')
     if ident in (1,43):
         slug='pradeep' if ident==1 else 'paresh'
         asset=next(x['portrait'] for x in json.loads((R/'editor-profiles.json').read_text()) if x['slug']==slug)

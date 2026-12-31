@@ -21,7 +21,7 @@ def prepare_readers(poems,issues,routes,names,portraits,artworks=None):
         data=json.loads(READING_RE.search(render_reader(p))[2])
         data['author']=(p['author'] if p.get('preserve_submitted_byline') else names.get(p['writer_id'],p['author'].split('/')[0].strip())) or 'Author not recorded'
         data['route']=routes(ident)
-        data['portrait']=portraits.get(p['writer_id'],'')
+        data.update(portraits.get(ident,{'portrait':''}))
         data['illustration']=(artworks or {}).get(ident)
         data['availability']='The complete poem text is awaiting confirmation.' if ident==385 else ''
         for v in data['variants'].values():
