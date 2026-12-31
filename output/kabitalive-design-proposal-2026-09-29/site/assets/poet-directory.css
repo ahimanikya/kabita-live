@@ -42,3 +42,36 @@
 .poets-opening .poets-search{margin-bottom:0}
 .poets-directory>.poet-results{margin-top:0;margin-bottom:16px}
 @media(max-width:760px){.poets-opening{margin-bottom:14px}}
+
+/* The compact toolbar and excerpt cards share the directory's theme colors. */
+.compact-directory #main.utility-first .poets-search{margin:0}
+.poets-directory{--poet-surface:color-mix(in srgb,var(--paper) 45%,white);--poet-tint:color-mix(in srgb,var(--panel) 58%,var(--paper))}
+.night .poets-directory{--poet-surface:color-mix(in srgb,var(--paper) 86%,var(--ink))}
+.compact-directory .poets-directory .poets-search-field{background:var(--poet-surface);align-items:center}
+.poets-search-field::before{content:"";flex:0 0 17px;height:17px;margin-left:13px;background:var(--rust);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='8' cy='8' r='6.2'/%3E%3Cpath d='M13 13l6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.compact-directory .poets-search-field input[type=search]{background:transparent;border:0;flex:1 1 auto}
+.poets-search-field:focus-within{outline:2px solid var(--rust);outline-offset:2px}
+.compact-directory #poet-index .index-options>div{border-radius:8px;background:var(--poet-tint);padding:2px}
+.compact-directory #poet-index .index-options>div button{min-height:38px;border-radius:6px;color:var(--muted);border-color:transparent}
+.compact-directory #poet-index .index-options>div button[aria-pressed=true]{color:var(--rust);font-weight:600;background:var(--poet-surface);border-color:var(--line)}
+.compact-directory #poet-index .index-letters button[aria-pressed=true]{background:var(--panel);border-color:transparent}
+.poet-cards:not(.compact-index){gap:0 clamp(22px,3vw,40px)}
+#main .poet-cards:not(.compact-index) .poet-card{padding:20px 0 10px}
+.poet-cards:not(.compact-index) .poet-card h2{font:550 1.32rem/1.25 var(--display,var(--serif))}
+.poet-work-count{display:block;color:var(--muted);font:0.875rem/1.4 var(--ui);margin-top:4px}
+.compact-index .poet-work-count{display:none}
+.poet-card blockquote{margin:19px 0 10px;padding-left:25px;position:relative}
+.poet-card blockquote::before{position:absolute;left:0;top:3px;font:600 2.1rem/1 var(--display);color:color-mix(in srgb,var(--rust) 65%,var(--paper));content:"“" / ""}
+.poet-card-meta{padding-left:25px}
+.poet-card-meta .poet-source{font:600 .875rem/1.4 var(--ui);text-decoration:none;gap:10px}
+.poet-card-meta .poet-source::after{content:"→" / "";font:1.25rem system-ui}
+.poet-card-meta .poet-source:hover,.poet-card-meta .poet-source:focus-visible{text-decoration:underline}
+@media(max-width:420px){
+ .compact-directory #poet-index .index-options :is(button,select){padding-inline:5px}
+ .poets-search-field::before{margin-left:7px;flex-basis:14px}
+ .compact-directory .poets-search-field button{padding-inline:4px}
+}
+@media(max-width:360px){
+ .compact-directory #poet-index .index-options :is(button,select){padding-inline:3px}
+ .poets-search-field::before{display:none}
+}

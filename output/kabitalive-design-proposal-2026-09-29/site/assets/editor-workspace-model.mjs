@@ -14,6 +14,7 @@ export function validate(d){
    out.coverArtwork=validateArtwork(d.coverArtwork);
    if(out.coverReference||!out.coverArtwork.path.startsWith('editor-artwork/'+out.month+'/cover/'))throw Error('The cover must belong to this edition only.');
  }
+ if(!isAnthology(d)&&d.editorialGenerated===true&&out.editorialText.trim())out.editorialGenerated=true;
  if(d.editorialPreparation!==undefined)out.editorialPreparation=validateEditorialPreparation(d.editorialPreparation);
  out.categories=normalizeCategories(d.categories??[]);const ids=new Set();out.poems=d.poems.map(p=>{if(!p||typeof p.id!=='string'||!/^[\w-]{1,80}$/.test(p.id)||ids.has(p.id)||!['or','hi','en'].includes(p.language))throw Error('Invalid or duplicate poem identity.');ids.add(p.id);const q={id:p.id,language:p.language,kind:p.kind??'poem',authorId:p.authorId??'',authorBio:p.authorBio??'',category:normalizeCategory(p.category??'')};if(!['poem','article'].includes(q.kind)||typeof q.authorId!=='string'||!/^($|writer-[0-9]+|new-[\w-]{1,70})$/.test(q.authorId)||typeof q.authorBio!=='string'||q.authorBio.length>5000)throw Error('Invalid author or content type.');for(const k of ['title','poet','text','source','credits','notes']){if(typeof p[k]!=='string'||p[k].length>30000)throw Error('An entry is missing its title, author, text or source.');q[k]=p[k];}for(const k of checks){if(typeof p[k]!=='boolean')throw Error('Invalid poem check.');q[k]=p[k];}if(p.translations!==undefined){if(typeof p.translations!=='boolean')throw Error('Invalid legacy poem check.');q.translations=p.translations;}if(p.preparation!==undefined)q.preparation=validatePreparation(p.preparation);if(q.preparation?.artwork&&(!q.preparation.artwork.path.startsWith('editor-artwork/'+out.month+'/'+q.id+'/')||q.id==='cover'))throw Error('Image belongs to another entry or edition.');
  return q;});return out;
@@ -22,7 +23,47 @@ export function blockers(d){return preparationTasks(d).map(t=>t.message);}
 export function move(d,id,delta){const i=d.poems.findIndex(p=>p.id===id),j=i+delta;if(i>=0&&j>=0&&j<d.poems.length)[d.poems[i],d.poems[j]]=[d.poems[j],d.poems[i]];return d;}
 
 export function newEntry(kind='poem',id=crypto.randomUUID()){if(!['poem','article'].includes(kind))throw Error('Invalid content type');return {id,kind,category:'',authorId:'',authorBio:'',language:'or',title:'',poet:'',text:'',source:`editor-entered:${id}`,credits:'',notes:'',...Object.fromEntries(checks.map(k=>[k,false]))};}
-export function requestReview(d){const copy=validate(d);if(monthlyQuota(copy))throw Error(monthlyQuota(copy));if(!copy.poems.length)throw Error('Add at least one poem or article before submitting.');if(copy.poems.some(p=>['title','poet','text','source'].some(k=>!p[k].trim())))throw Error('Complete each entry’s title, author, text and source before submitting.');if(copy.poems.some(p=>!p.authorId))throw Error('Choose an author or add a new author for every entry.');return {...copy,reviewRequested:true};}
+// Draft only the selected original language locally. Only the selected issue's public-facing
+// titles and bylines are used. Private notes and manuscript text stay out.
+const editorialTitles={or:'ସମ୍ପାଦକୀୟ',hi:'संपादकीय',en:'Editorial'};
+const printable=value=>value.trim().replace(/\s+/g,' ').slice(0,180);
+function openingNote(d,language){
+ const poems=d.poems.filter(p=>p.kind==='poem');
+ const entries=poems.length?poems:d.poems;
+ const first=entries[0],last=entries.at(-1);
+ const pair=first!==last;
+ const a=printable(first.poet),b=printable(last.poet),x=printable(first.title),y=printable(last.title);
+ const month=new Intl.DateTimeFormat(language,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d.month+'-01T00:00:00Z'));
+ if(language==='or')return [
+  'ପ୍ରିୟ ପାଠକ,',
+  month+' ସଂଖ୍ୟାରେ ଆମର ପାଠ ଆରମ୍ଭ ହେଉଛି '+a+'ଙ୍କ ‘'+x+'’ରୁ।'+(pair?' ଥରେ ଏଠୁ ସିଧା ଯାଆନ୍ତୁ '+b+'ଙ୍କ ‘'+y+'’ ପାଖକୁ। ପୁଣି ଫେରିଆସନ୍ତୁ ପ୍ରଥମ ପୃଷ୍ଠାକୁ।':''),
+  'ଦ୍ୱିତୀୟ ଥର ପଢ଼ିଲାବେଳେ କେଉଁ ଧାଡ଼ି ପାଖରେ ଆପଣ ଟିକିଏ ଅଟକିଗଲେ? ହୁଏତ ପ୍ରଥମ ଥର ସେ ଧାଡ଼ିଟି ଉପରେ ଆଖି ଖସିଯାଇଥିଲା। ସେଇ ଧାଡ଼ିଟିକୁ ଆଉ ଥରେ ଟିକେ ପାଟି କରି ପଢ଼ି ଦେଖନ୍ତୁ।',
+  'ଏ ସଂଖ୍ୟା ପଢ଼ିସାରିଲା ପରେ କେଉଁ ଶବ୍ଦଟି ଆପଣଙ୍କ ସାଙ୍ଗରେ ରହିଗଲା, ଆମକୁ ଲେଖି ଜଣାଇବେ।'
+ ].join('\n\n');
+ if(language==='hi')return [
+  'प्रिय पाठक,',
+  month+' के इस अंक का पहला पड़ाव है '+a+' की रचना “'+x+'”।'+(pair?' यहाँ से सीधे '+b+' की रचना “'+y+'” पर जाइए। फिर पहले पन्ने पर लौट आइए।':''),
+  'दूसरी बार पढ़ते हुए किस पंक्ति पर आप ज़रा ठिठके? हो सकता है पहली बार आपकी नज़र उस पर से फिसल गई हो। अब उसी पंक्ति को एक बार बोलकर पढ़िए।',
+  'अंक पढ़ लेने के बाद कौन सा शब्द आपके साथ रह गया? हमें लिखकर बताइएगा।'
+ ].join('\n\n');
+ return [
+  'Dear reader,',
+  'Begin this '+month+' issue with “'+x+'” by '+a+'.'+(pair?' Then skip ahead to “'+y+'” by '+b+' and come back to the first page.':''),
+  'Where did you pause on the second reading? Perhaps your eye passed over that line the first time. Try reading it aloud and listen for the word you find yourself leaning on.',
+  'When you’ve finished the issue, write to us and tell us which word stayed with you.'
+ ].join('\n\n');
+}
+export function needsEditorial(d){
+ return !isAnthology(d)&&!d.editorialText.trim();
+}
+function prepareEditorial(d){
+ if(!needsEditorial(d))return d;
+ const language=d.editorialLanguage;
+ const customTitle=d.editorialTitle.trim()&&d.editorialTitle.trim()!=='Editorial';
+ return {...d,editorialText:openingNote(d,language),editorialTitle:customTitle?d.editorialTitle:editorialTitles[language],
+  editorialChecked:false,editorialGenerated:true};
+}
+export function requestReview(d){const copy=validate(d);if(monthlyQuota(copy))throw Error(monthlyQuota(copy));if(!copy.poems.length)throw Error('Add at least one poem or article before submitting.');if(copy.poems.some(p=>['title','poet','text','source'].some(k=>!p[k].trim())))throw Error('Complete each entry’s title, author, text and source before submitting.');if(copy.poems.some(p=>!p.authorId))throw Error('Choose an author or add a new author for every entry.');return {...prepareEditorial(copy),reviewRequested:true};}
 
 export function reviewProblems(d){if(!d.poems.length)return[{id:null,field:'add',message:'Add a poem or article to this edition.'}];const problems=[];if(monthlyQuota(d))problems.push({id:null,field:'contents-search',message:monthlyQuota(d)});d.poems.forEach((p,i)=>{const name=p.title.trim()||`Entry ${i+1}`;for(const [key,field,label]of [['title','field-title','a title'],['authorId','author-search','an author'],['poet',p.authorId?.startsWith('new-')?'field-poet':'author-search','the author’s name'],['text','field-text','its text'],['source','field-source','its source']]){if(!p[key]?.trim()){problems.push({id:p.id,field,message:`${name} needs ${label}.`});break;}}});return problems;}
 
@@ -45,7 +86,7 @@ export function preparationTasks(d){
  const tasks=reviewProblems(d).map(p=>({...p,kind:'content'}));
  if(!d.coverArtwork&&!d.coverReference.trim())tasks.push({id:'cover',field:'field-coverReference',message:'Add the cover.',kind:'preparation'});
  else if(!d.coverChecked)tasks.push({id:'cover',field:'coverChecked',message:'Review the cover.',kind:'preparation'});
- if(!d.editorialChecked)tasks.push({id:'editorial',field:'editorialChecked',message:'Review the editorial or confirm its omission.',kind:'preparation'});
+ if(!d.editorialChecked)tasks.push({id:'editorial',field:'editorialChecked',message:needsEditorial(d)?'Write an editorial or let Studio draft it on submission.':isAnthology(d)?'Review the introduction or confirm its omission.':'Review the editorial, byline and translations.',kind:'preparation'});
  for(const gap of editorialGaps(d))tasks.push({id:'editorial',...gap,kind:'preparation'});
  const names={selected:'editor selection',rights:'permission and credits',proofread:'original text',profile:'author identity',art:'artwork or text-only exception'};
  d.poems.forEach((p,i)=>{for(const gap of preparationGaps(p))tasks.push({id:p.id,field:gap.field,message:`${p.title.trim()||'Poem '+(i+1)}: ${gap.message}`,kind:'preparation'});for(const k of checks)if(!p[k])tasks.push({id:p.id,field:k,message:`${p.title.trim()||'Poem '+(i+1)}: review ${names[k]}.`,kind:'preparation'});});

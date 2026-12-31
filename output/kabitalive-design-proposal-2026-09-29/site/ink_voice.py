@@ -30,7 +30,7 @@ def compact_directory(name, text):
     text, count = re.subn(pattern, title, text, count=1, flags=re.S)
     if count != 1:
         raise ValueError(f'Missing directory opening in {name}')
-    text = text.replace('poet-directory.js?v=3', 'poet-directory.js?v=4')
+    text = text.replace('poet-directory.js?v=3', 'poet-directory.js?v=4').replace('poet-directory.css?v=5', 'poet-directory.css?v=6')
     text = text.replace('<body class="', '<body class="compact-directory ', 1)
     return text.replace('</head>', '<link rel="stylesheet" href="assets/compact-directory.css?v=1"></head>', 1)
 

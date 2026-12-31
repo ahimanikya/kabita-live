@@ -7,7 +7,7 @@ import {reportDescription,appendAudienceSummary} from './editor-statistics-summa
 import {issueStatistics} from './editor-issue-statistics.mjs';
 import {editableIssue} from './editorial-policy.mjs';
 import {saveRecovery,readRecovery,clearRecovery,recoveryKey,preserveCopy,listCopies} from './editor-recovery.mjs';
-import {blank,anthology,isAnthology,validate,blockers,checks,move,newEntry,requestReview,reviewProblems,preparationTasks,contentStatus,filterContents,authorDirectory,validateAuthor,contentCategories,draftCategories,normalizeCategory,categoryKey,validatePortraitFile} from './editor-workspace-model.mjs';
+import {blank,anthology,isAnthology,validate,blockers,checks,move,newEntry,needsEditorial,requestReview,reviewProblems,preparationTasks,contentStatus,filterContents,authorDirectory,validateAuthor,contentCategories,draftCategories,normalizeCategory,categoryKey,validatePortraitFile} from './editor-workspace-model.mjs?v=editorial-1';
 import {authors,defaults,coverSvg,publishedIssues} from './editor-workspace-data.mjs';
 let masterCategories=[];
 let sharedAuthors=[],directoryCursor='',directoryLoaded=false,directoryLoading=false,authorEditing=null,authorBusy=false;
@@ -98,6 +98,7 @@ async function renderRelease(paper){
  const status=node('p','Loading submitted editions…');status.setAttribute('role','status');paper.append(status);const who=actor;
  try{const rows=await cloud.reviewQueue();if(actor!==who||selected!=='release'||!status.isConnected)return;status.textContent=rows.length?'':'No submitted editions.';
  for(const row of rows){const value=validate(JSON.parse(row.draftJson));const group=node('section',undefined,'release-candidate');group.append(node('h3',publicationLabel(value)+' · revision '+row.revision));const missing=issueTasks(value);group.append(node('p',missing.length?missing.length+' preparation items remaining':'Preparation complete'));
+ if(value.editorialGenerated&&!value.editorialChecked)group.append(node('p','Studio drafted this editorial. Review the wording, byline and translations before approval.'));
  group.append(button('Open edition',()=>operation(async()=>{await openIssue(row.key);selected='review';render();})));const approve=button('Approve for production',async()=>{approve.disabled=true;try{await cloud.approveRevision(row.key,row.revision);status.textContent='Revision approved for production. Website publication remains separate.';}catch(e){status.textContent=e.message;}finally{approve.disabled=false;}});approve.disabled=missing.length>0;group.append(approve);
  group.append(button('Download approved handoff',async()=>{try{const approval=await cloud.approvedRevision(row.key,row.revision);const latest=await cloud.load(row.key);if(!approval||latest?.revision!==row.revision||latest.draftJson!==approval.draftJson)throw Error('Approval is missing or stale. Review the latest submitted revision.');download({format:'kabita-production-handoff-v1',month:row.key,revision:row.revision,draft:validate(JSON.parse(approval.draftJson)),approval:{by:approval.approvedBy,purpose:approval.purpose}},'kabita-'+row.key+'-revision-'+row.revision+'.json');status.textContent='Downloaded for the protected release workflow.';}catch(e){status.textContent=e.message;}}));paper.append(group);}
  paper.append(node('p','Approval here prepares a specific revision. Website publication uses the protected owner-approved release workflow.','hint'));const workflow=node('a','Open publishing workflow ↗');workflow.href='https://github.com/ahimanikya/kabita-live/actions/workflows/publish-site.yml';workflow.target='_blank';workflow.rel='noopener';workflow.setAttribute('aria-label','Open publishing workflow in a new tab');paper.append(workflow);
@@ -112,7 +113,7 @@ function progressPanel(paper){
  box.setAttribute('aria-label','Edition progress');
  const text=node('div'),actions=node('div',undefined,'actions');
  text.append(node('strong',draft.reviewRequested?'Sent for review':tasks.length?ready+' of '+draft.poems.length+' entries ready':'Ready for final review'));
- const status=id=>tasks.some(t=>t.id===id)?'needs attention':'checked';
+ const status=id=>id==='editorial'&&needsEditorial(draft)?'draft on submission':tasks.some(t=>t.id===id)?'needs attention':'checked';
  text.append(node('p','Cover '+status('cover')+' · Editorial '+status('editorial')));
  if(tasks.length)actions.append(button('Continue checks',()=>openReviewTask(tasks[0])));
  actions.append(button('Review checklist',()=>goPage('review')));
@@ -130,6 +131,10 @@ function renderReview(paper){
  paper.append(node('h2','Review before sending'));
  const tasks=issueTasks(draft),missing=tasks.filter(t=>t.kind==='content').length;
  paper.append(node('p',draft.reviewRequested&&!dirty?'Submitted for review':missing?`${missing} missing item${missing===1?'':'s'}`:tasks.length?`${tasks.length} preparation checks remaining`:'Preparation checks complete','review-summary'));
+ if(!isAnthology(draft)){
+  const text=needsEditorial(draft)?'No editorial supplied. Studio will draft one from the issue’s titles and bylines when you submit.':draft.editorialGenerated&&!draft.editorialChecked?'Studio drafted this editorial. Check the original and byline, then add the translations manually.':'Your editorial will be included as written.';
+  paper.append(node('p',text,'hint'),button(needsEditorial(draft)?'Add editorial':'Review editorial',()=>goPage('editorial')));
+ }
  const actions=node('div',undefined,'actions');actions.append(button('Preview edition',()=>{preview=true;render();$('canvas').focus();}));paper.append(actions);
  paper.append(node('p',missing?'Complete the missing entry details before sending.':tasks.length?'You can request feedback now. Finish the remaining checks before final approval.':'Ready to send to Ahimanikya for final review.','hint'));
  if(!isAnthology(draft)&&draft.issue>=51&&!publishedIssues.some(x=>x.number===draft.issue-1&&x.writer_ids))paper.append(node('p','Recheck returning poets after the previous issue is published.','hint'));
@@ -181,9 +186,21 @@ function render(){$('edition-actions').hidden=selected==='release';const inbox=s
  }else if(selected==='contents'){renderContents(paper);
  }else if(selected==='editorial'){
   paper.append(node('p','FROM THE EDITOR','eyebrow'));
+  if(!isAnthology(draft)&&!preview&&!publishedReadOnly){
+   paper.append(node('p',draft.editorialGenerated&&!draft.editorialChecked?'Studio generated this draft. Review the text, attribution and translations.':'Write or paste your editorial here, or upload a Word or text file. If left blank, Studio will draft it when you send the issue for review.','hint'));
+   paper.append(button('Upload editorial',()=>$('article-import').click()));
+  }
   if(preview){paper.append(node('h2',draft.editorialTitle||'Editorial'),node('p',draft.editorialByline,'byline'),node('div',draft.editorialText||'No editorial text yet.','verse'));}else{const f=form(paper);field(f,draft,'editorialTitle','Editorial title',{cls:'title',lang:draft.editorialLanguage});field(f,draft,'editorialByline','Approved byline');const language=selectFilter(f,'editorial-language','Original language',[['or','ଓଡ଼ିଆ'],['hi','हिन्दी'],['en','English']],()=>{remember();draft.editorialLanguage=language.value;draft.editorialChecked=false;changed();render();});language.value=draft.editorialLanguage;field(f,draft,'editorialText','Editorial text',{area:true,lang:draft.editorialLanguage});}
+  if(!isAnthology(draft))paper.append(node('p','You can submit in one language. Add the other two versions manually under Translations before final approval, or record an agreed exception.','hint'));
   editEditorialPreparation(paper,draft,{change:fn=>{remember();fn();changed();}});
-  check(pf,draft,'editorialChecked','Editorial and byline approved, or omission agreed');props.append(node('p','Keep the approved wording and attribution. The check is a preparation note, not permission to publish.'));
+  check(pf,draft,'editorialChecked',isAnthology(draft)?'Introduction approved, or omission agreed':'Editorial, byline and translations reviewed');
+  if(!isAnthology(draft)){
+   const approval=pf.querySelector('[name=editorialChecked]');
+   const sync=()=>{approval.disabled=publishedReadOnly||needsEditorial(draft);};
+   sync();$('field-editorialText')?.addEventListener('input',sync);
+   if(!preview&&!publishedReadOnly)paper.append(button('Continue to issue review',()=>goPage('review')));
+  }
+  props.append(node('p','Only Ahimanikya can approve an issue for production.'));
  }else if(p){
   const entryNav=node('div',undefined,'actions entry-nav');
  entryNav.append(button('← All entries',()=>goPage('contents')));
@@ -295,7 +312,9 @@ $('submit-review').addEventListener('submit',e=>{e.preventDefault();if(published
  if(preview||selected!=='review'||draft.reviewRequested){goPage('review');return;}
  const first=entryProblems(draft)[0];if(first){openReviewTask(first);note(first.message);return;}
  operation(async()=>{if(!actor||!cloudMonth||draft.month!==cloudMonth)throw Error('Sign in and open this shared issue before submitting.');if(conflict)throw Error('Resolve the newer shared revision before submitting.');if(draft.reviewRequested&&!dirty){note('This revision is already submitted for review.');return;}const problems=entryProblems(draft);if(problems.length){showProblems(problems);return;}
- if(issueTasks(draft).length&&!confirm('Send this unfinished edition to Ahimanikya for feedback? You can continue editing. It cannot be approved until the checks are complete.'))return;const snapshot=requestReview(draft);const revision=await cloud.save(snapshot,cloudRevision);draft=snapshot;cloudRevision=revision;dirty=false;history=[];try{sessionStorage.removeItem(recoveryKey(actor,cloudMonth));}catch{}render();saveState('Sent for review · all changes saved');note('Your edition is saved for production review. This does not send an email or publish it. You can still edit; further changes return it to draft.');});});
+ const generate=needsEditorial(draft);
+ if(generate&&!confirm('Send this issue for review with a Studio draft of the editorial? You can edit it before approval.'))return;
+ if(!generate&&issueTasks(draft).length&&!confirm('Send this unfinished edition to Ahimanikya for feedback? You can continue editing. It cannot be approved until the checks are complete.'))return;const snapshot=requestReview(draft);const revision=await cloud.save(snapshot,cloudRevision);draft=snapshot;cloudRevision=revision;dirty=false;history=[];try{sessionStorage.removeItem(recoveryKey(actor,cloudMonth));}catch{}render();saveState('Sent for review · all changes saved');note(generate?'Issue submitted. Open Editorial to review the Studio draft.': 'Your edition is saved for production review. This does not send an email or publish it. You can still edit; further changes return it to draft.');});});
 let importedArticle=null;
 const importType=node('select'),importLabel=node('label','Import as');
 importLabel.htmlFor=importType.id='import-type';
@@ -311,7 +330,7 @@ $('import-confirm').addEventListener('click',()=>{if(!importedArticle)return;
  const kind=isAnthology(draft)?'poem':importType.value;
  if(kind==='editorial'){
   if(draft.editorialText.trim()&&!confirm('Replace this draft’s editorial text? The title and byline will stay. Check any translations again.'))return;
-  remember();draft.editorialText=importedArticle.text;draft.editorialChecked=false;
+  remember();delete draft.editorialGenerated;draft.editorialText=importedArticle.text;draft.editorialChecked=false;
   cancelImport();changed();goPage('editorial');$('field-editorialText').focus();return;
  }
  if(draft.poems.length>=200){note('An issue supports up to 200 entries.');return;}remember();const p=newEntry(kind);if(isAnthology(draft))p.language='en';p.title=importedArticle.name.replace(/\.[^.]+$/,'');p.text=importedArticle.text;p.source='editor-file:'+importedArticle.name;p.notes=importedArticle.warning;draft.poems.push(p);selected=p.id;preview=false;cancelImport();changed();render();note('Entry added. Choose its author and check the language and text.');$('field-title').focus();});

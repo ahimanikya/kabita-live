@@ -39,9 +39,9 @@ def render_poet_directory(SITE, writers, poems, profile_routes, routes):
      pic=(f'<img src="{escape(portrait)}" alt="{"Generic writer artwork" if generic else ""}" width="64" height="64" loading="lazy" decoding="async">' if portrait else f'<span class="poet-initials" aria-hidden="true">{escape(initials)}</span>')
      body=f'<blockquote lang="{selected["language"]}">{escape(text)}</blockquote>' if text else '<p class="no-excerpt">Meet this writer in their profile.</p>'
      poem_route=routes.get(str(selected['id']),f"poem-{selected['id']}.html") if text else ''
-     citation=f'<a class="poet-source" href="{escape(poem_route)}" title="{escape(selected["title"])}" aria-label="Read the quoted poem: {escape(selected["title"])}">From a poem ↗</a>' if text else ''
+     citation=f'<a class="poet-source" href="{escape(poem_route)}" title="{escape(selected["title"])}" aria-label="Read the quoted poem: {escape(selected["title"])}">Read poem</a>' if text else ''
      count=f'{len(works)} poem'+('' if len(works)==1 else 's') if works else 'Writer profile'
-     cards.append(f'<article class="poet-card" data-index-name="{escape(index_name)}" data-search="{escape(raw+" "+name)}" data-writer="{wid}"><div class="poet-card-identity">{pic}<h2><a class="poet-profile" href="{escape(row["href"])}">{escape(name)}</a></h2></div>{body}<div class="poet-card-meta"><span>{count}</span>{citation}</div></article>')
+     cards.append(f'<article class="poet-card" data-index-name="{escape(index_name)}" data-search="{escape(raw+" "+name)}" data-writer="{wid}"><div class="poet-card-identity">{pic}<h2><a class="poet-profile" href="{escape(row["href"])}">{escape(name)}</a><span class="poet-work-count">{count}</span></h2></div>{body}<div class="poet-card-meta">{citation}</div></article>')
      evidence.append({'id':wid,'name':name,'profile':row['href'],'portrait':portrait,'poem_count':len(works),'quote_poem':selected['id'] if text else None,'excerpt':text})
     leaf=(SITE/'assets/icons/earth-voice-v1/ink/kendu.svg').read_text()
     leaf=re.sub(r'role="img" aria-label="[^"]*"','aria-hidden="true" focusable="false"',leaf)
