@@ -4,11 +4,20 @@
 @font-face{font-family:'Newsreader';font-style:italic;font-weight:200 800;font-display:swap;src:url('fonts/Newsreader-Italic-Variable.woff2') format('woff2')}
 @font-face{font-family:'Literata';font-style:normal;font-weight:200 900;font-display:swap;src:url('fonts/Literata-Variable.woff2') format('woff2')}
 @font-face{font-family:'Literata';font-style:italic;font-weight:200 900;font-display:swap;src:url('fonts/Literata-Italic-Variable.woff2') format('woff2')}
+/* Option C, public reader. Keep the cover compositions and Studio independent. */
+@font-face{
+ font-family:'Chapakala 20';
+ src:url('fonts/Chapakala20-Regular.otf') format('opentype');
+ font-style:normal;
+ font-weight:400;
+ font-display:swap;
+}
 body.site-theme{
+ --odia-title:'Chapakala 20',var(--odia);
  --paper:#faf7f7;--panel:#eadde3;--ink:#27222a;--muted:#655a62;
  --rust:#713b55;--sea:#713b55;--hearth:#655a62;--line:#d4c8cf;--white:#fff;
- --display:'Newsreader','Noto Serif Oriya','Tiro Devanagari Hindi',Georgia,serif;
- --serif:'Literata',Georgia,'Noto Serif Oriya','Tiro Devanagari Hindi',serif;
+ --display:'Cormorant Garamond','Noto Serif Oriya','Tiro Devanagari Hindi',Georgia,serif;
+ --serif:'Newsreader',Georgia,'Noto Serif Oriya','Tiro Devanagari Hindi',serif;
  --reading:var(--serif);
  --accent-inverse:#fff;--accent-hover:#542a3e;--view-shadow:#27222a12;
  font-optical-sizing:auto;color-scheme:light;
@@ -19,7 +28,7 @@ body.site-theme.night{
  --accent-inverse:#211d23;--accent-hover:#efc4d8;--view-shadow:#0003;color-scheme:dark;
 }
 body.site-theme.journal-paper::before{display:none}
-.site-theme .brand-title{color:var(--ink);font-family:var(--display);font-weight:500}
+.site-theme .brand-title{color:var(--ink);font-family:var(--display);font-weight:700}
 .site-theme .brand{--masthead-size:2.125rem;font-size:var(--masthead-size)}
 .site-theme .brand-title{font-size:inherit}
 .site-theme .brand-symbol{display:block;width:1.2em;height:1.2em;flex:0 0 1.2em;color:var(--rust);fill:currentColor}
@@ -198,3 +207,19 @@ body.site-theme{--scrim:#27222aaa}
 @media(max-width:351px){
  .site-theme.poem-page .poem-toolbar .poem-actions::before{display:none}
 }
+
+/* A linked title also matches the base :lang(or) rule on its inner link. */
+body.site-theme :is(h1,h2,h3,h4,.toc-title,.contribution-title,.context-link-title,.poem-step-title):lang(or),
+body.site-theme :is(h1,h2,h3,h4,.toc-title,.contribution-title,.context-link-title,.poem-step-title) :is(a,span):lang(or),
+body.site-theme .focus-title:lang(or) h1 {
+ font-family:var(--odia-title);
+ font-weight:400;
+ font-style:normal;
+ font-synthesis:none;
+ letter-spacing:normal;
+}
+body.site-theme :is(.verse,.focus-line,.excerpt,.author-quote blockquote,.editorial-excerpt blockquote):lang(or) {
+ font-family:var(--odia);
+ font-weight:450;
+}
+body.site-theme .verse {line-height:1.88}

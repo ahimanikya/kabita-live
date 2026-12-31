@@ -228,7 +228,12 @@ function render(){$('edition-actions').hidden=selected==='release';const inbox=s
    paper.append(node('p',draft.editorialGenerated&&!draft.editorialChecked?'Studio generated this draft. Review the text, attribution and translations.':'Write or paste your editorial here, or upload a Word or text file. If left blank, Studio will draft it when you send the issue for review.','hint'));
    paper.append(button('Upload editorial',()=>$('article-import').click()));
   }
-  if(preview){paper.append(node('h2',draft.editorialTitle||'Editorial'),node('p',draft.editorialByline,'byline'),node('div',draft.editorialText||'No editorial text yet.','verse'));}else{const f=form(paper);field(f,draft,'editorialTitle','Editorial title',{cls:'title',lang:draft.editorialLanguage});field(f,draft,'editorialByline','Approved byline');const language=selectFilter(f,'editorial-language','Original language',[['or','ଓଡ଼ିଆ'],['hi','हिन्दी'],['en','English']],()=>{remember();draft.editorialLanguage=language.value;draft.editorialChecked=false;changed();render();});language.value=draft.editorialLanguage;field(f,draft,'editorialText','Editorial text',{area:true,lang:draft.editorialLanguage});}
+  if(preview){
+   const title=node('h2',draft.editorialTitle||'Editorial');
+   const body=node('div',draft.editorialText||'No editorial text yet.','verse');
+   title.lang=body.lang=draft.editorialLanguage;
+   paper.append(title,node('p',draft.editorialByline,'byline'),body);
+  }else{const f=form(paper);field(f,draft,'editorialTitle','Editorial title',{cls:'title',lang:draft.editorialLanguage});field(f,draft,'editorialByline','Approved byline');const language=selectFilter(f,'editorial-language','Original language',[['or','ଓଡ଼ିଆ'],['hi','हिन्दी'],['en','English']],()=>{remember();draft.editorialLanguage=language.value;draft.editorialChecked=false;changed();render();});language.value=draft.editorialLanguage;field(f,draft,'editorialText','Editorial text',{area:true,lang:draft.editorialLanguage});}
   if(!isAnthology(draft))paper.append(node('p','You can submit in one language. Add the other two versions manually under Translations before final approval, or record an agreed exception.','hint'));
   editEditorialPreparation(paper,draft,{change:fn=>{remember();fn();changed();}});
   check(pf,draft,'editorialChecked',isAnthology(draft)?'Introduction approved, or omission agreed':'Editorial, byline and translations reviewed');

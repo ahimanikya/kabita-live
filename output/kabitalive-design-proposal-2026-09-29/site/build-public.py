@@ -129,6 +129,9 @@ for name in pages:
         html=html.replace('<html ', '<html data-pagefind-ignore="all" ',1)
     else:
         html=html.replace('<main id="main"','<main data-pagefind-body id="main"',1)
+    # Refresh cached public typography without rewriting archived source pages.
+    html=html.replace('assets/ink-voice.css?v=20261019-original-mulberry-aligned',
+                      'assets/ink-voice.css?v=20261231-option-c')
     html,indexable=enrich(html,name,social[name],status,discovery_enabled)
     if indexable: discoverable[name]=social[name]
     if indexable and name=='index.html' and discovery_policy.get('googleSiteVerification'):
