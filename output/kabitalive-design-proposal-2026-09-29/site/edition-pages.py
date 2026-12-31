@@ -13,6 +13,11 @@ discovery_styles='<link rel="stylesheet" href="assets/reading-discovery.css?v=19
 def poem_route(ident):
     return sample_routes.get(ident,f'poem-{ident}.html')
 
+def finder_author_key(p):
+    if p['writer_id']:
+        return str(p['writer_id'])
+    return 'byline-'+str(p['id']) if p.get('author','').strip() else 'unknown'
+
 def author_link(p):
     if not p['writer_id']:
         return '<span>'+e(p.get('author') or 'Author not recorded')+'</span>'
@@ -73,7 +78,7 @@ def edition_rows(items,show_issue=False):
         issue=publication_by_issue.get(p['edition'])
         edition_search=f'Issue {issue["number"]} Edition {issue["number"]} {issue["month"]} {issue["year"]}' if issue else 'Edition not recorded'
         searchable=' '.join([p['title'],p['author'],*edition_search_names.get(p['writer_id'],[]),edition_writer_names.get(p['writer_id'],''),p['text'],*titles.values(),edition_search])
-        reading_attrs=f' data-reading-titles="{e(json.dumps(titles,ensure_ascii=False))}" data-search="{e(searchable)}" data-edition="{p["edition"] or "unassigned"}" data-poet="{p["writer_id"] or "unknown"}"'
+        reading_attrs=f' data-reading-titles="{e(json.dumps(titles,ensure_ascii=False))}" data-search="{e(searchable)}" data-edition="{p["edition"] or "unassigned"}" data-poet="{finder_author_key(p)}"'
         result+=(f'<article class="poem-row edition-poem-row" data-lang="{lang}"{reading_attrs}>' 
             f'<span class="number">{i:02d}</span><h3 class="{lang}" lang="{lang}"><a href="{route}">{e(p["title"])}</a></h3>'
             +edition_poet(p,show_issue)+
@@ -212,7 +217,7 @@ for p in publication_poems.values():
     page(route,p['title'],body,active='Poems')
 
 all_publication_poems=[publication_poems[pid] for issue in publication_issues for pid in issue['poem_ids']]+[p for p in publication_poems.values() if not p['edition']]
-finder_poets={str(p['writer_id'] or 'unknown'):edition_writer_names.get(p['writer_id'],p['author'].split('/')[0].strip()) or 'Author not recorded' for p in all_publication_poems}
+finder_poets={finder_author_key(p):edition_writer_names.get(p['writer_id'],p['author'].split('/')[0].strip()) or 'Author not recorded' for p in all_publication_poems}
 poet_options='<option value="">All poets</option>'+''.join(f'<option value="{e(ident)}">{e(name)}</option>' for ident,name in sorted(finder_poets.items(),key=lambda item:item[1].casefold()))
 edition_options='<option value="">All editions</option>'+''.join(f'<option value="{issue["number"]}">Issue {issue["number"]} · {issue["month"]} {issue["year"]}</option>' for issue in publication_issues)
 if any(not p['edition'] for p in all_publication_poems):edition_options+='<option value="unassigned">Edition not recorded</option>'

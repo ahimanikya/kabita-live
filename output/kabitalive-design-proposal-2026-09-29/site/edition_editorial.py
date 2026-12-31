@@ -47,7 +47,7 @@ def render_editorial(root, number, poems, names):
                 raise ValueError(f'Editorial {number} {lang} has an invalid inline quotation')
         parts.append(f'<article id="editorial-{lang}" lang="{lang}" class="editorial-prose"><p class="eyebrow" lang="en">{headings["en"]}</p><h2>{e(v["title"])}</h2>')
         credit=v.get('credit','').strip()
-        if credit and lang!=original_language:
+        if credit and (lang!=original_language or data.get('show_original_credit')):
             if AI_PRODUCTION_LABEL.search(credit):raise ValueError('Editorial translation production attribution belongs in Our Story; supply a human credit separately.')
             parts.append(f'<p class="editorial-status">{e(credit)}</p>')
         if data['status']=='editorial_draft':parts.append(f'<p class="editorial-status">{draft[lang]}</p>')
