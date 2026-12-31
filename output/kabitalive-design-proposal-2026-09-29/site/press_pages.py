@@ -29,8 +29,9 @@ def home(root, doc, edition):
     n = edition['number']
     issue = json.loads((root/f'assets/reading-editions/issue-{n}.json').read_text())
     images = json.loads((root/'data/image-delivery.json').read_text())
-    source = json.loads((root/'data/cover-layout-b.json').read_text())[str(n)]['artwork']
-    banner = json.loads((root/'data/cover-delivery.json').read_text()).get(source,{}).get('src',source)
+    from cover_layout import render_cover
+    cover = render_cover(root, n, edition['alt'], card=True)
+    front = cover[cover.index('<svg'):cover.index('</svg>')+6]
     poems = issue['poems']
     cards = []
     pool = []
@@ -46,12 +47,14 @@ def home(root, doc, edition):
         month = date.split()[0]
     count = len(cards)
     heading = ('Three voices from ' if count==3 else 'Poems from ') + month
-    block = (f'<a class="ph-banner ink-current-edition" data-cover-edition="{n}" href="issue-{n}.html"><img src="{e(banner)}" '
-             f'alt="Open the {date} issue · {e(edition["title"])}" fetchpriority="high"></a>'
+    block = (f'<div class="ph-spread"><a class="ph-banner ink-current-edition" data-cover-edition="{n}" '
+             f'href="issue-{n}.html" aria-label="Open the {date} issue">{front}</a>'
              f'<section class="ph-intro"><div><span class="ph-label">On the cover · {date}</span>'
              f'<h1 id="ink-home-title">{e(edition["title"])}</h1></div><div><p>{e(edition["story"])}</p>'
              f'<a class="ph-read" href="issue-{n}.html">Explore the {len(poems)} poems <span aria-hidden="true">→</span></a>'
-             f'</div></section>{RULE}<section id="featured-poems" class="ph-selection" data-number="{n}">'
+             f'</div></section></div>'
+             f'<dialog class="ph-zoom" aria-label="{date} front cover"><button type="button" '
+             f'aria-label="Close cover">×</button></dialog>{RULE}<section id="featured-poems" class="ph-selection" data-number="{n}">'
              f'<h2>{heading}</h2><div class="ph-trio">{"".join(cards)}</div>{"".join(pool)}</section>{RULE}')
     start = doc.index('<section class="ink-opening"')
     stop = doc.index('<section class="section">', start)
@@ -87,5 +90,8 @@ def apply_press(root, edition, routes, env):
         if kind!='home':
             styles += f'<link rel="stylesheet" href="assets/press-{kind}.css?v=1">'
         styles += f'<script defer src="assets/press-{kind}.js?v=1"></script>'
+        if kind=='home':
+            styles = styles.replace('press-home.js?v=1','press-home.js?v=2')
+            styles += '<link rel="stylesheet" href="assets/press-home.css?v=1">'
         path.write_text(doc.replace('</head>',styles+'</head>',1))
     print(f'Magazine pages: {len(families)}')

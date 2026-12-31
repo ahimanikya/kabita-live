@@ -14,7 +14,10 @@ class PressPages(unittest.TestCase):
         number = re.search(r'class="ph-banner ink-current-edition" data-cover-edition="(\d+)"', home)[1]
         self.assertIn(f'href="issue-{number}.html"', home)
         self.assertIn('class="ph-trio"', home)
-        for asset in ['press.css', 'press-home.js', 'press-edition.css', 'press-edition.js',
+        self.assertIn('class="ph-spread"', home)
+        self.assertIn('class="ph-zoom"', home)
+        self.assertRegex(home, r'class="ph-banner ink-current-edition"[^>]+><svg [^>]*viewBox="0 0 1024 1536"')
+        for asset in ['press.css', 'press-home.css', 'press-home.js', 'press-edition.css', 'press-edition.js',
                       'press-poem.css', 'press-poem.js']:
             self.assertEqual((public/'assets'/asset).read_bytes(), (ROOT/'assets'/asset).read_bytes())
         for path in public.glob('issue-*.html'):

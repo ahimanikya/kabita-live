@@ -1,0 +1,69 @@
+/* The current issue retains its entire printed 2:3 front cover. */
+.kl-home .ph-spread {
+  display:flex;
+  gap:clamp(32px,7vw,116px);
+  justify-content:center;
+  align-items:center;
+  margin:24px 0 32px;
+}
+.kl-home .ph-spread .ph-banner {
+  flex:none;
+  display:block;
+  width:clamp(225px,31vw,395px);
+  width:clamp(225px,min(31vw,calc((100svh - 356px)*.667)),395px);
+  height:auto;
+  aspect-ratio:2/3;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  box-shadow:0 1px 3px #27222a30,0 12px 23px -10px #27222a55;
+}
+.kl-home .ph-banner[aria-haspopup="dialog"] {cursor:zoom-in}
+.kl-home .ph-banner:focus-visible {outline:3px solid var(--rust);outline-offset:5px}
+.kl-home .ph-spread .ph-banner > svg,
+.kl-home dialog.ph-zoom > svg {display:block;width:100%;height:auto;aspect-ratio:2/3}
+.kl-home .ph-spread .ph-intro {display:block;padding:0;width:min(52%,535px);min-width:0;overflow-wrap:anywhere}
+.kl-home #main .ph-spread .ph-intro h1 {font-size:clamp(2.4rem,4.9vw,4rem);margin:12px 0 20px}
+.kl-home #main .ph-spread .ph-intro p {font-size:clamp(1.05rem,1.65vw,1.27rem)}
+
+.kl-home dialog.ph-zoom {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  padding:48px 0 0;
+  border:0;
+  background:transparent;
+  width:min(94vw,calc((96vh - 48px)*.6666));
+  width:min(94vw,calc((96dvh - 48px)*.6666));
+  max-height:96vh;
+  max-height:96dvh;
+  box-sizing:border-box;
+}
+.kl-home dialog.ph-zoom::backdrop {background:#201922de}
+.kl-home dialog.ph-zoom > button {
+  position:absolute;
+  top:0;
+  right:0;
+  border:0;
+  padding:0;
+  color:white;
+  background:#713b55;
+  font:500 25px/1 var(--ui);
+  cursor:pointer;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+}
+.kl-home dialog.ph-zoom > button:focus-visible {outline:2px solid white;outline-offset:-4px}
+@media(max-width:760px) {
+  .kl-home .ph-spread {display:block;margin:12px 0 16px;text-align:center}
+  .kl-home .ph-spread .ph-banner {
+    width:min(53vw,235px);
+    width:min(53vw,33svh,235px);
+    margin:0 auto 21px;
+  }
+  .kl-home .ph-spread .ph-intro {width:100%;margin:auto}
+  .kl-home #main .ph-spread .ph-intro h1 {margin:7px auto 12px;font-size:clamp(2rem,9.7vw,2.9rem)}
+  .kl-home #main .ph-spread .ph-intro p {max-width:30em;margin:auto;font-size:1.075rem}
+}
