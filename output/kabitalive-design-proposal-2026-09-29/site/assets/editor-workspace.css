@@ -221,3 +221,23 @@ body:has(#studio[hidden]) #sidebar-toggle,.overview-open #sidebar-toggle{display
 .account-popover strong{display:block;font-size:.9rem;padding:.2rem 0 .65rem}
 .account-popover button{width:100%;text-align:left}
 @media(max-width:900px){#account-name{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}.topbar #account-toggle{gap:.25rem}}
+.directory-head,.directory-pager,.directory-person{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.directory-head h2{margin:0 auto 0 0}
+.directory-head{margin-bottom:1rem}
+.author-toolbar{align-items:end}
+.author-toolbar select,.author-toolbar input{margin:0;min-height:44px}
+.directory-grid{display:grid;grid-template-columns:minmax(15rem,2fr) minmax(0,3fr);align-items:start;gap:1rem;margin-bottom:1rem}
+.directory-list{display:grid;gap:4px;max-height:53dvh;overflow:auto}
+.directory-list button{text-align:left;background:transparent;border:1px solid transparent;border-bottom-color:var(--rule);padding:.65rem;line-height:1.4;overflow-wrap:anywhere}
+.directory-list button[aria-pressed=true]{background:var(--rose);color:var(--ink);border-color:var(--accent)}
+.directory-list small,.directory-person small{display:block;color:var(--muted);margin-top:.25rem}
+.directory-pager{justify-content:space-between;margin-top:.6rem;font-size:.85rem}
+.directory-profile{background:#fffdfb;border:1px solid var(--rule);border-radius:10px;padding:1.1rem;overflow-wrap:anywhere;scroll-margin-block:8rem}
+.directory-profile:focus-visible{outline:2px solid var(--accent)}
+.directory-profile .actions{margin:.8rem 0;align-items:center;flex-wrap:wrap}
+.directory-profile>button{display:block;margin-bottom:.4rem;text-align:left;width:100%}
+.directory-person>div{min-width:0;flex:1}
+.directory-person h3,.directory-profile h4{margin:.3rem 0}
+.directory-person img{object-fit:cover;border-radius:50%}
+.directory-bio{font:1rem/1.65 system-ui,Oriya,Hindi,sans-serif;white-space:pre-wrap}
+@media(max-width:900px){.directory-grid{grid-template-columns:minmax(0,1fr)}.directory-list{max-height:15rem}.author-toolbar{flex-wrap:wrap}.author-toolbar input{flex-basis:100%}}

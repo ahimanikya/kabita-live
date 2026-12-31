@@ -1,4 +1,4 @@
-import {chooseMonth,monthlyQuota,poemCount,previousPoets} from './editor-months.mjs?v=studio-51b';
+import {chooseMonth,monthlyQuota,poemCount,previousPoets,filterAuthors} from './editor-months.mjs?v=studio-51c';
 import {editImage,showImage} from './editor-image-field.mjs';
 import {editPreparation,appendPoemProof,editEditorialPreparation,appendEditorialProof} from './editor-preparation-ui.mjs';
 import {commentsList,statisticsList} from './editor-studio-lists.mjs';
@@ -64,11 +64,11 @@ function field(parent,obj,key,label,{area=false,type='text',required=false,cls='
 function check(parent,obj,key,label){const l=node('label',undefined,'choice'),i=node('input');i.type='checkbox';i.name=key;i.checked=obj[key];i.addEventListener('change',()=>{remember();obj[key]=i.checked;changed();});l.append(i,document.createTextNode(label));parent.append(l);}
 function authorPicker(parent,p){
  const authorContainer=parent;
- if(p.authorId&&p.poet){const selectedAuthor=node('div',undefined,'selected-author');selectedAuthor.append(node('strong',p.poet),button('Change author',()=>{selectedAuthor.remove();chooser.open=true;search.focus();}));parent.append(selectedAuthor);}const chooser=node('details',undefined,'author-chooser');chooser.open=!p.authorId||!p.poet;chooser.append(node('summary',p.authorId?'Find another author':'Choose author'));parent.append(chooser);parent=chooser;
+ if(p.authorId&&p.poet){const selectedAuthor=node('div',undefined,'selected-author');selectedAuthor.append(button(p.poet,()=>visitAuthor(p)),button('Change author',()=>{selectedAuthor.remove();chooser.open=true;search.focus();}));parent.append(selectedAuthor);}const chooser=node('details',undefined,'author-chooser');chooser.open=!p.authorId||!p.poet;chooser.append(node('summary',p.authorId?'Find another author':'Choose author'));parent.append(chooser);parent=chooser;
  const label=node('label','Author');label.htmlFor='author-search';const search=node('input');search.id='author-search';search.type='search';search.placeholder='Type an author’s name';search.autocomplete='off';
  const results=node('div',undefined,'author-results'),feedback=node('p','','hint');feedback.setAttribute('role','status');
  const choose=a=>{remember();const sameAuthor=a?.id===p.authorId;p.authorId=a?.id||'new-'+crypto.randomUUID();if(!sameAuthor){p.poet=a?.name||'';p.authorBio=a?.bio||'';}p.profile=false;if(!sameAuthor)p.rights=false;changed();render();if(!a)$('field-poet').focus();else $('entry-category').focus();};
- search.addEventListener('input',()=>{const all=authorDirectory(authors,sharedAuthors,draft.poems);results.replaceChildren();const q=search.value.trim().toLocaleLowerCase();if(!q){feedback.textContent='Type a name to find an author.';return;}const matches=all.filter(a=>a.name.toLocaleLowerCase().includes(q));feedback.textContent=matches.length?`${matches.length} matches${matches.length>12?' · type more to narrow the list':''}`:'No matching author. You can add a new author.';for(const a of matches.slice(0,12))results.append(button(a.name+(all.filter(x=>x.name===a.name).length>1?' · profile '+a.id.replace('writer-',''):''),()=>choose(a)));});
+ search.addEventListener('input',()=>{const all=authorDirectory(authors,sharedAuthors,draft.poems);results.replaceChildren();const q=search.value.trim().toLocaleLowerCase();if(!q){feedback.textContent='Type a name to find an author.';return;}const matches=filterAuthors(all,q,'all');feedback.textContent=matches.length?`${matches.length} matches${matches.length>12?' · type more to narrow the list':''}`:'No matching author. You can add a new author.';for(const a of matches.slice(0,12))results.append(button(a.name+(all.filter(x=>x.name===a.name).length>1?' · profile '+a.id.replace('writer-',''):''),()=>choose(a)));});
  parent.append(label,search,feedback,results,button('Add new author',()=>{
  const name=search.value.trim()||p.poet;
  if(!name){choose(null);return;}
@@ -237,7 +237,7 @@ async function saveShared(){
  writeInFlight=true;saving=(async()=>{try{const revision=await cloud.save(snapshot,cloudRevision);if(epoch!==generation)return;cloudRevision=revision;try{dirty=JSON.stringify(validate(draft))!==serialized;}catch{dirty=true;}if(dirty){keepRecovery();saveState('New changes waiting to save…');}else{try{sessionStorage.removeItem(recoveryKey(actor,cloudMonth));}catch{}saveState(`All changes saved · revision ${revision}`);}}catch(e){if(epoch!==generation)return;keepRecovery();if(/Another editor|revision/i.test(e.message)){conflict=true;cloud.load(cloudMonth).then(latest=>{if(latest)showComparison(draft,latest);}).catch(()=>note('Reconnect to compare your saved editions. Your work is kept.'));}saveState(conflict?'Save conflict · recovery copy retained':'Not synced · recovery copy retained');note(e.message||'Unable to save. Reconnect and use Try saving again.');throw e;}finally{writeInFlight=false;saving=null;if(pendingRemote){const latest=pendingRemote;pendingRemote=null;remoteUpdate(latest);}if(dirty&&!conflict&&epoch===generation&&navigator.onLine&&$('save-state').textContent==='New changes waiting to save…')scheduleSave();}})();return saving;
 }
 async function operation(fn){if(authorBusy){note('Wait for the author details to finish saving.');return;}if(authorEditing){note('Save or cancel the author details before changing publications or signing out.');return;}if(cloudBusy)return;clearTimeout(saveTimer);cloudBusy=true;const controls=[...document.querySelectorAll('button,input,textarea,select')].map(el=>[el,el.disabled]);for(const [el]of controls)el.disabled=true;try{if(saving)await saving;await fn();}catch(err){const message=err.message||'Unable to complete this operation. Your current draft is retained.';cloudSay(message);note(message);$('notice').focus();}finally{for(const [el,disabled]of controls)if(el.isConnected)el.disabled=disabled;cloudBusy=false;if(pendingRemote){const latest=pendingRemote;pendingRemote=null;remoteUpdate(latest);}$('undo').disabled=publishedReadOnly||!history.length;if(publishedReadOnly)render();else if(actor&&cloudMonth){for(const id of ['edit-mode','cloud-save','cloud-import','open'])$(id).disabled=false;}if(dirty&&!conflict&&!publishedReadOnly)scheduleSave();}}
-function replaceDraft(next){if(importedArticle)cancelImport();draft=next;selected='contents';history=[];preview=false;$('undo').disabled=true;render();}
+function replaceDraft(next){resetDirectory();if(importedArticle)cancelImport();draft=next;selected='contents';history=[];preview=false;$('undo').disabled=true;render();}
 async function openIssue(month,{ask=true}={}){
  if(month!=='toshali-2027'&&!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month))throw Error('Use a month such as 2026-11.');
  if(ask&&dirty&&!confirm('Reopen the shared issue? Download a backup first if you need to keep your local changes.'))return;
@@ -404,16 +404,99 @@ function renderContents(paper){
  search.addEventListener('input',draw);const filterPanel=node('details',undefined,'article-filters');filterPanel.append(node('summary','Filters'),filters,button('Clear filters',()=>{search.value=kind.value=language.value=stage.value=category.value='';draw();search.focus();}));paper.append(wrap,filterPanel,status,tableWrap);draw();
 }
 async function loadDirectory(reset=false){if(directoryLoading||!actor)return;directoryLoading=true;directoryAttempted=true;const who=actor;try{const rows=await cloud.authorEntries(reset?undefined:directoryCursor);if(actor!==who)return;if(reset)sharedAuthors=[];const map=new Map(sharedAuthors.map(a=>[a.id,a]));for(const row of rows)map.set(row.id,row);sharedAuthors=[...map.values()];directoryCursor=rows.length===25?rows.at(-1).id:'';directoryLoaded=true;if(selected==='authors'&&!authorEditing)render();}catch{if(actor===who)note('Shared author details could not load. Published authors remain available. Use Refresh shared authors to retry.');}finally{if(actor===who)directoryLoading=false;}}
+let directoryQuery='', directoryFilter='all', directoryId='', directoryPage=0, directoryReturn='';
+function resetDirectory(){
+ directoryQuery='';directoryFilter='all';directoryId='';directoryPage=0;directoryReturn='';
+}
+function visitAuthor(p){
+ resetDirectory();directoryId=p.authorId;directoryReturn=p.id;goPage('authors');
+ $('directory-profile')?.focus();
+}
 function renderAuthors(paper){
  if(authorEditing){renderAuthorForm(paper);return;}
- const toolbar=node('div',undefined,'author-toolbar'),label=node('label','Search authors'),search=node('input');label.htmlFor='directory-search';label.className='visually-hidden';search.id='directory-search';search.type='search';search.placeholder='Search authors';
- toolbar.append(label,search,button('Add author',()=>{authorEditing={id:'new-'+crypto.randomUUID(),name:'',bio:'',revision:0};render();$('directory-name').focus();}),button('Refresh',()=>loadDirectory(true)));
- const count=node('p',undefined,'author-count'),tableWrap=node('div',undefined,'article-table-wrap');count.setAttribute('role','status');tableWrap.tabIndex=0;tableWrap.setAttribute('role','region');tableWrap.setAttribute('aria-label','Authors');const table=node('table',undefined,'article-table author-table'),head=node('thead'),row=node('tr'),list=node('tbody');for(const title of ['Name','In draft','Actions']){const th=node('th',title);th.scope='col';row.append(th);}head.append(row);table.append(head,list);tableWrap.append(table);
- const draw=()=>{list.replaceChildren();const q=search.value.trim().normalize('NFC').toLocaleLowerCase().trim();const rows=authorDirectory(authors,sharedAuthors,draft.poems).filter(a=>a.name.normalize('NFC').toLocaleLowerCase().includes(q));count.textContent=`${rows.length} ${rows.length===1?'author':'authors'}${rows.length>20?' · showing 20':''}`;
- for(const a of rows.slice(0,20)){const tr=node('tr'),name=node('th');name.scope='row';const edit=button(a.name||'Unnamed author',()=>{authorEditing={...a};render();$('directory-name').focus();});edit.setAttribute('aria-label','Edit details for '+a.name);name.append(edit);const contributions=draft.poems.filter(p=>p.authorId===a.id),articles=node('td');if(contributions.length){const details=node('details');details.append(node('summary',String(contributions.length)));for(const p of contributions)details.append(button(p.title||'Untitled article',()=>goPage(p.id)));articles.append(details);}else articles.textContent='0';
- const cell=node('td'),actions=node('div',undefined,'actions'),add=button('Add poem',()=>{if(draft.poems.length>=200){note('This draft supports up to 200 entries.');return;}remember();const entry={...newEntry(),language:isAnthology(draft)?'en':'or',authorId:a.id,poet:a.name,authorBio:a.bio||''};draft.poems.push(entry);changed();goPage(entry.id);$('field-title').focus();});add.setAttribute('aria-label','Add poem by '+a.name);actions.append(add);if(a.id.startsWith('writer-')){const link=node('a','Profile');link.setAttribute('aria-label','Published profile for '+a.name+' (new tab)');link.href=/^[a-z0-9-]+\.html$/.test(a.url||'')?a.url:'poet-'+a.id.slice(7)+'.html';link.target='_blank';link.rel='noopener';actions.append(link);}cell.append(actions);tr.append(name,articles,cell);list.append(tr);}
- if(!rows.length){const tr=node('tr'),td=node('td','No matching authors.');td.colSpan=3;tr.append(td);list.append(tr);}};
- search.addEventListener('input',draw);paper.append(toolbar,count,tableWrap);if(directoryCursor)paper.append(button('Load more authors',()=>loadDirectory()));draw();if(!directoryLoaded&&!directoryLoading&&!directoryAttempted)setTimeout(()=>loadDirectory(true),0);
+ const all=authorDirectory(authors,sharedAuthors,draft.poems);
+ const work=new Map();
+ for(const p of draft.poems)if(p.authorId){
+  if(!work.has(p.authorId))work.set(p.authorId,[]);
+  work.get(p.authorId).push(p);
+ }
+ const top=node('div',undefined,'directory-head'),toolbar=node('div',undefined,'author-toolbar');
+ const search=node('input'),label=node('label','Find an author');
+ label.htmlFor=search.id='directory-search';label.className='visually-hidden';
+ search.type='search';search.placeholder='Search name, script or profile number';search.value=directoryQuery;
+ top.append(node('h2','Authors'),button('Add author',()=>{
+  authorEditing={id:'new-'+crypto.randomUUID(),name:'',bio:'',revision:0};render();$('directory-name').focus();
+ }));
+ if(directoryReturn&&draft.poems.some(p=>p.id===directoryReturn))top.append(button('Back to entry',()=>goPage(directoryReturn)));
+ toolbar.append(label,search);
+ const filter=selectFilter(toolbar,'directory-filter','Show',[['all','All authors'],['draft','In this draft'],['published','Published profiles'],['new','New authors']],()=>{
+  directoryFilter=filter.value;directoryId='';directoryPage=0;draw();
+ });
+ filter.value=directoryFilter;
+ toolbar.append(button('Clear',()=>{search.value=directoryQuery=directoryId='';filter.value=directoryFilter='all';directoryPage=0;draw();search.focus();}));
+ const count=node('p',undefined,'author-count');count.setAttribute('role','status');
+ const grid=node('div',undefined,'directory-grid'),side=node('div'),list=node('div',undefined,'directory-list'),pager=node('div',undefined,'directory-pager');
+ const profile=node('section',undefined,'directory-profile');profile.id='directory-profile';profile.tabIndex=-1;profile.setAttribute('aria-label','Author details');
+ side.append(list,pager);grid.append(side,profile);
+ const footer=node('div',undefined,'actions');footer.append(button('Refresh authors',()=>loadDirectory(true)));
+ if(directoryCursor)footer.append(button('Load more shared authors',()=>loadDirectory()));
+ paper.append(top,toolbar,count,grid,footer);
+ const size=10;
+ function view(a){
+  profile.replaceChildren();profile.hidden=!a;if(!a)return;
+  const published=a.id.startsWith('writer-'),entries=work.get(a.id)||[];
+  const head=node('div',undefined,'directory-person');
+  if(a.photo&&/^assets\/[\w./-]+$/.test(a.photo)&&!a.photo.includes('..')){
+   const photo=node('img');photo.alt='';photo.width=64;photo.height=64;photo.src=a.photo;photo.onerror=()=>photo.remove();head.append(photo);
+  }
+  const info=node('div');info.append(node('h3',a.name||'Unnamed author'),node('small',published?'Published profile · #'+a.id.slice(7):'New author · '+a.id.slice(-6)));
+  head.append(info);profile.append(head);
+  const actions=node('div',undefined,'actions');actions.append(button('Edit details',()=>{authorEditing={...a};render();$('directory-name').focus();}));
+  if(published){
+   const link=node('a','View published profile ↗');
+   link.href=/^[a-z0-9-]+\.html$/.test(a.url||'')?a.url:'poet-'+a.id.slice(7)+'.html';link.target='_blank';link.rel='noopener';actions.append(link);
+  }
+  profile.append(actions);
+  if(a.portrait)profile.append(node('p','Private photograph on file. Open Edit details to review it.','hint'));
+  profile.append(node('h4','In this draft · '+entries.length));
+  for(const p of entries)profile.append(button(p.title||'Untitled entry',()=>goPage(p.id)));
+  const add=node('div',undefined,'actions');
+  for(const kind of isAnthology(draft)?['poem']:['poem','article']){
+   add.append(button(kind==='poem'?'Add poem':'Add article',()=>{
+    if(publishedReadOnly||cloudBusy||conflict)return;
+    if(draft.poems.length>=200){note('This draft supports up to 200 entries.');return;}
+    remember();const entry={...newEntry(kind),language:isAnthology(draft)?'en':'or',authorId:a.id,poet:a.name,authorBio:a.bio||''};
+    draft.poems.push(entry);changed();goPage(entry.id);$('field-title').focus();
+   }));
+  }
+  profile.append(add,node('h4','Biography'),node('p',a.bio||'No biography saved yet.','directory-bio'));
+ }
+ function draw(){
+  const rows=filterAuthors(all,directoryQuery,directoryFilter,work);
+  const match=rows.findIndex(a=>a.id===directoryId);
+  if(match>=0)directoryPage=Math.floor(match/size);
+  const pages=Math.ceil(rows.length/size);
+  directoryPage=Math.max(0,Math.min(directoryPage,pages-1));
+  const start=directoryPage*size,visible=rows.slice(start,start+size);
+  const current=rows[match]||visible[0];directoryId=current?.id||'';
+  list.replaceChildren();pager.replaceChildren();
+  count.textContent=rows.length?'Showing '+(start+1)+'–'+(start+visible.length)+' of '+rows.length+(directoryCursor?' · More shared profiles available below':''):'No matches. Try another spelling or clear the filters.';
+  for(const a of visible){
+   const pick=button('',()=>{directoryId=a.id;draw();profile.focus();});
+   pick.setAttribute('aria-pressed',String(a===current));pick.setAttribute('aria-controls',profile.id);
+   pick.append(node('strong',a.name||'Unnamed author'),node('small',(a.id.startsWith('writer-')?'#'+a.id.slice(7):'New · '+a.id.slice(-6))+(work.has(a.id)?' · '+work.get(a.id).length+' in draft':'')));
+   list.append(pick);
+  }
+  if(pages>1){
+   const step=delta=>{directoryId='';directoryPage+=delta;draw();list.querySelector('button')?.focus();};
+   const prev=button('Previous',()=>step(-1)),next=button('Next',()=>step(1));
+   prev.disabled=!directoryPage;next.disabled=directoryPage+1>=pages;pager.append(prev,node('span',(directoryPage+1)+' / '+pages),next);
+  }
+  view(current);
+ }
+ search.addEventListener('input',()=>{directoryQuery=search.value;directoryPage=0;directoryId='';draw();});
+ search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();profile.focus();}});
+ draw();if(!directoryLoaded&&!directoryLoading&&!directoryAttempted)setTimeout(()=>loadDirectory(true),0);
 }
 function renderAuthorForm(paper){
  const form=node('form');form.method='post';form.action='#';
@@ -430,7 +513,7 @@ function renderAuthorForm(paper){
  file.addEventListener('change',async()=>{const ticket=++selection;chosen=null;permission.checked=false;credit.required=permission.required=false;credit.disabled=permission.disabled=true;picture.hidden=true;clearPortraitPreview();if(!file.files[0])return;decoding=true;try{const candidate=validatePortraitFile(file.files[0]);const bitmap=await createImageBitmap(candidate);const valid=bitmap.width>0&&bitmap.height>0&&bitmap.width*bitmap.height<=40000000;bitmap.close();if(!valid)throw Error('Choose a photograph no larger than 40 megapixels.');if(ticket!==selection)return;chosen=candidate;credit.disabled=permission.disabled=false;credit.required=permission.required=true;showBlob(candidate);status.textContent='Photograph ready. Add its credit and permission, then Save author details.';}catch(e){if(ticket!==selection)return;file.value='';status.textContent=e.message||'This file could not be opened as a photograph.';}finally{if(ticket===selection)decoding=false;}});
  photoGroup.append(photoLabel,file,help,picture,creditLabel,credit,permissionLabel);form.append(photoGroup);
  const save=node('button','Save author details');save.type='submit';form.append(save,button('Cancel',()=>{if(authorBusy)return;selection++;authorEditing=null;render();}),status);
- form.addEventListener('submit',async e=>{e.preventDefault();if(authorBusy)return;if(decoding){status.textContent='Please wait while the photograph is checked.';return;}let value;try{value=validateAuthor(authorEditing);if(chosen&&(!credit.value.trim()||!permission.checked))throw Error('Add the photo credit and confirm permission.');}catch(e){status.textContent=e.message;return;}const who=actor;authorBusy=true;form.inert=true;save.disabled=true;status.textContent=chosen?'Uploading private photograph…':'Saving author details…';try{if(chosen){value.portrait=await cloud.uploadPortrait(value.id,chosen,credit.value.trim());authorEditing.portrait=value.portrait;chosen=null;}const result=await cloud.saveAuthor(value,authorEditing.revision||0);if(actor!==who)return;sharedAuthors=sharedAuthors.filter(a=>a.id!==result.id).concat(result);authorEditing=null;render();note('Author details saved for reuse. Existing poem credits and public profiles were preserved.');}catch(e){status.textContent=e.message||'Author details could not save. Keep this form open and try again.';}finally{if(actor===who){authorBusy=false;form.inert=false;save.disabled=false;}}});paper.append(form);
+ form.addEventListener('submit',async e=>{e.preventDefault();if(authorBusy)return;if(decoding){status.textContent='Please wait while the photograph is checked.';return;}let value;try{value=validateAuthor(authorEditing);if(chosen&&(!credit.value.trim()||!permission.checked))throw Error('Add the photo credit and confirm permission.');}catch(e){status.textContent=e.message;return;}const who=actor;authorBusy=true;form.inert=true;save.disabled=true;status.textContent=chosen?'Uploading private photograph…':'Saving author details…';try{if(chosen){value.portrait=await cloud.uploadPortrait(value.id,chosen,credit.value.trim());authorEditing.portrait=value.portrait;chosen=null;}const result=await cloud.saveAuthor(value,authorEditing.revision||0);if(actor!==who)return;sharedAuthors=sharedAuthors.filter(a=>a.id!==result.id).concat(result);resetDirectory();directoryId=value.id;authorEditing=null;render();note('Author details saved for reuse. Existing poem credits and public profiles were preserved.');}catch(e){status.textContent=e.message||'Author details could not save. Keep this form open and try again.';}finally{if(actor===who){authorBusy=false;form.inert=false;save.disabled=false;}}});paper.append(form);
 }
 
 render();

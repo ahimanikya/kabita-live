@@ -40,6 +40,14 @@ class DedicatedAuthorIdentity(unittest.TestCase):
                 destination = root / relative
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_bytes((ROOT / relative).read_bytes())
+            # Studio now reads the listed poems to check returning writers across scripts.
+            for issue in json.loads((root / 'content/editions/index.json').read_text()):
+                if issue['number'] < 50:
+                    continue
+                for poem in issue.get('listed_poem_ids', issue['poem_ids']):
+                    relative = f"content/editions/issue-{issue['number']}/poem-{poem}.json"
+                    (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                    (root / relative).write_bytes((ROOT / relative).read_bytes())
             (root / 'assets/toshali-poets.json').write_text(json.dumps(invitation_profiles(ROOT)))
             with patch('editorial_pages.render_editorial_pages'), patch('editor_workspace.favicon_link', return_value=''):
                 render_editor_workspace(root)

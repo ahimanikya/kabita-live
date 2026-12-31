@@ -64,3 +64,14 @@ test('previous issue poet cannot repeat in another language, but prose is separa
  assert.deepEqual(previousPoets({...d,issue:52},issues),[]);
  assert.deepEqual(previousPoets({...d,month:'toshali-2027'},issues),[]);
 });
+
+import {filterAuthors} from '../assets/editor-months.mjs';
+test('directory matches multilingual names, identity numbers and draft membership separately',()=>{
+ const rows=[{id:'writer-482',name:'Ahimanikya Satapathy / ଅହିମାଣିକ୍ୟ ଶତପଥୀ'},{id:'writer-48',name:'Other'},{id:'new-a',name:'Other'}];
+ const draft=new Map([['new-a',[{}]]]);
+ for(const q of ['satapathy ahi','ଅହିମାଣିକ୍ୟ','#482'])assert.deepEqual(filterAuthors(rows,q,'all',draft),[rows[0]]);
+ assert.deepEqual(filterAuthors(rows,'48','all',draft),[rows[1]]);
+ assert.deepEqual(filterAuthors(rows,'other','draft',draft),[rows[2]]);
+ assert.deepEqual(filterAuthors(rows,'other','published',draft),[rows[1]]);
+ assert.deepEqual(filterAuthors(rows,'','new',draft),[rows[2]]);
+});

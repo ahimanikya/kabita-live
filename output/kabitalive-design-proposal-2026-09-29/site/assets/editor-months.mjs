@@ -52,3 +52,15 @@ export function previousPoets(draft, issues) {
     message:p.poet+' appeared in issue '+previous.number+'. Check the credit or choose another poet for this month.'
   }));
 }
+
+export function filterAuthors(rows,query,filter,work){
+ const key=s=>s.normalize('NFC').toLocaleLowerCase().replace(/[\u200b-\u200d]/g,'').replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
+ const words=key(query).split(/\s+/);
+ return rows.filter(a=>{
+  if(filter==='draft'&&!work.has(a.id))return false;
+  if(filter==='new'&&!a.id.startsWith('new-'))return false;
+  if(filter==='published'&&!a.id.startsWith('writer-'))return false;
+  const name=key(a.name);
+  return words.every(w=>/^\d+$/.test(w)?a.id==='writer-'+w:name.includes(w));
+ });
+}
