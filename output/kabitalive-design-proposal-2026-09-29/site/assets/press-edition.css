@@ -1,0 +1,82 @@
+/* Issue spread. Keep the journal's ink, paper and type tokens in both themes. */
+.kl-edition #main>.breadcrumb{margin:14px 0 0;font-size:.86rem}
+.kl-edition .pe-heading,.kl-edition .pe-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.kl-edition .pe-heading{justify-content:space-between;margin:24px 0;align-items:end}
+.kl-edition #main .pe-kicker{display:block;margin:0;color:var(--rust);font:600 .72rem/1.5 var(--ui);letter-spacing:.13em;text-transform:uppercase}
+.kl-edition #main .pe-heading h1{font:600 clamp(2.35rem,5vw,3.85rem)/1.08 var(--display);letter-spacing:-.035em;margin:6px 0 0}
+.kl-edition #main .edition-opening-links{margin:0;gap:0 20px}
+.kl-edition #main .edition-read-primary,.kl-edition #main .pe-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:560 .93rem/1.5 var(--ui);color:var(--rust);text-underline-offset:5px;text-decoration:underline;padding:0;margin:0;border:0}
+.pe-gallery{display:grid;grid-template-columns:53% minmax(0,1fr);column-gap:5%;margin:0 0 26px}
+.pe-panel:not([hidden]){display:contents}
+.pe-panel[hidden],.pe-tabs[hidden],.pe-column[hidden]{display:none}
+.pe-painting{display:block;grid-area:1/1/3/2;align-self:center}
+.pe-painting img{width:100%;display:block;height:auto;max-height:540px;object-fit:contain}
+.pe-choose{grid-column:2;grid-row:1;align-self:end}
+.pe-original{grid-column:2;grid-row:2;align-self:start;overflow-wrap:anywhere}
+.pe-gallery:not(:has(.pe-painting)){grid-template-columns:1fr}
+.pe-gallery:not(:has(.pe-painting)) :is(.pe-choose,.pe-original){grid-column:1}
+.pe-tabs{display:flex;gap:0 20px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:4px}
+.kl-edition #main .pe-tabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);min-height:44px;margin:0 0 -1px;padding:0 2px;min-width:44px;font:500 .93rem/1.4 var(--ui);border-radius:0}
+.kl-edition #main .pe-tabs button[lang=or]{font:500 1.02rem/1.5 var(--odia)}
+.kl-edition #main .pe-tabs button[lang=hi]{font:1.12rem/1.5 'Tiro Devanagari Hindi',serif}
+.kl-edition #main .pe-tabs button:is([aria-pressed=true],:hover){border-color:var(--rust);color:var(--rust)}
+.kl-edition #main .pe-original h2{font:600 clamp(2.6rem,4.6vw,3.75rem)/1.1 var(--display);margin:12px 0}
+.kl-edition #main .pe-original h2[lang=or]{font:400 clamp(2.3rem,4.3vw,3.4rem)/1.35 var(--odia-title);letter-spacing:0}
+.kl-edition #main .pe-original h2[lang=hi]{font:400 clamp(2.1rem,4.1vw,3.15rem)/1.4 'Tiro Devanagari Hindi',serif;letter-spacing:0}
+.kl-edition #main .pe-original p{margin:18px 0 6px;font:1.38rem/1.65 var(--serif)}
+.kl-edition #main .pe-original p[lang=or]{font:1.18rem/1.9 var(--odia)}
+.kl-edition #main .pe-original p[lang=hi]{font:1.3rem/1.65 'Tiro Devanagari Hindi',serif}
+.pe-byline{display:flex;gap:12px;align-items:center;font:1.14rem/1.55 var(--serif)}
+.pe-avatar,.pe-avatar img{display:block;flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;overflow:hidden}
+.kl-edition #main #edition-poems{margin:0;padding:8px 0 20px;border:0}
+.kl-edition #main .pe-controls{margin:4px 0 24px}
+.kl-edition #main .pe-controls h2{font:600 clamp(2.2rem,4vw,2.9rem)/1.1 var(--display);margin:0}
+.kl-edition .pe-controls .edition-reading{margin:0}
+.pe-controls .pe-tabs{margin-left:auto}
+.kl-edition #main .pe-columns{display:grid;grid-template-columns:repeat(var(--pe-cols),minmax(0,1fr));gap:20px 28px;align-items:stretch;border:0;padding:0;margin:0}
+.kl-edition #main .pe-columns.pe-filtered{grid-template-columns:1fr}
+.pe-column+.pe-column{border-left:1px solid var(--line);padding-left:24px}
+.pe-filtered .pe-column{border:0;padding:0}
+.kl-edition #main #edition-poems .edition-poem-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;padding:16px 0;margin:0;border:0;border-bottom:1px solid var(--line)}
+.kl-edition #main #edition-poems .edition-poem-row[hidden]{display:none}
+.kl-edition #main #edition-poems .edition-poem-row>:is(.number),.kl-edition #main #edition-poems .original-language{display:none}
+.kl-edition #main #edition-poems .edition-poem-row>h3{grid-column:1;grid-row:1;font:600 1.64rem/1.18 var(--display);margin:0}
+.kl-edition #main #edition-poems .edition-poem-row>h3[lang=or]{font:1.62rem/1.35 var(--odia-title)}
+.kl-edition #main #edition-poems .edition-poem-row>h3[lang=hi]{font:1.43rem/1.4 'Tiro Devanagari Hindi',serif}
+.kl-edition #main #edition-poems .edition-poem-row>.edition-read{grid-column:2;grid-row:1/3;min-width:44px}
+.kl-edition #main #edition-poems .edition-poet-context{display:flex;gap:10px;align-items:center;grid-column:1;grid-row:2}
+.kl-edition #main #edition-poems .edition-poet-context .row-author{font:1.04rem/1.48 var(--serif);margin:0}
+.kl-edition #main #edition-poems .edition-poet-portrait,.kl-edition #main #edition-poems .edition-poet-portrait img{width:36px;height:36px;min-width:36px}
+.kl-edition #main #edition-poems .jan-mark{font-size:.93rem}
+.kl-edition #main .pe-columns .edition-opening{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,32%) minmax(0,1fr);margin:0;padding:24px 0 0;gap:6%;align-items:center;border:0;border-top:3px double var(--line)}
+.kl-edition #main .pe-columns .edition-cover{grid-column:1;grid-row:1;width:100%;max-width:310px;margin:0;justify-self:center}
+.kl-edition #main .pe-columns .edition-opening>div{grid-column:2;grid-row:1;margin:0;min-width:0}
+.kl-edition #main .pe-columns .edition-story{margin:6px 0 0}
+.kl-edition #main .pe-columns .edition-story:before{display:none}
+.kl-edition #main .pe-columns .edition-story h2{margin:6px 0 12px;font:600 2.38rem/1.12 var(--display);color:var(--ink)}
+.kl-edition #main .pe-columns .edition-story p{font:1.2rem/1.55 var(--serif)}
+@media(min-width:931px){
+ .pe-spread:not(.pe-filtered) .pe-column:nth-child(3){grid-column:3;grid-row:1/3}
+ .kl-edition #main .pe-spread:not(.pe-filtered) .edition-opening{grid-column:1/3;grid-row:2;grid-template-columns:minmax(0,37%) minmax(0,1fr)}
+}
+@media(max-width:930px){
+ .kl-edition #main .pe-columns{grid-template-columns:1fr}
+ .pe-column+.pe-column{border:0;padding:0}
+ .pe-gallery{grid-template-columns:46% minmax(0,1fr)}
+}
+@media(max-width:760px){
+ .kl-edition #main>.breadcrumb{margin:10px 0 0}
+ .kl-edition .pe-heading{align-items:center;margin:12px 0 17px;gap:8px}
+ .kl-edition #main .edition-opening-links{display:grid;gap:0}
+ .kl-edition #main .edition-read-primary{font-size:.84rem;min-height:36px}
+ .pe-gallery{display:flex;flex-direction:column;margin-bottom:16px}
+ .pe-painting{order:-1;width:100%;margin-bottom:14px}
+ .pe-painting img{aspect-ratio:1.85;object-fit:cover}
+ .kl-edition #main .pe-original p{font-size:1.14rem;margin-top:14px}
+ .kl-edition #main .pe-controls{gap:5px;margin:0 0 18px}
+ .pe-controls .pe-tabs{width:100%}
+ .pe-tabs{gap:0 14px}
+ .kl-edition #main .pe-columns .edition-opening{display:flex;flex-direction:column;gap:14px}
+ .kl-edition #main .pe-columns .edition-cover{width:55%;max-width:215px}
+ .kl-edition #main .pe-columns .edition-story h2{font-size:2rem}
+}

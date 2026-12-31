@@ -1,0 +1,60 @@
+/* Monthly reading spread. Shared theme variables also follow system mode. */
+.kl-poem .press-reader-bar,.kl-poem .press-turns{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ color:var(--rust);font:500 .9rem/1.5 var(--ui);grid-column:1/-1
+}
+.kl-poem .press-reader-bar .reader-meta{margin:0;font:inherit;color:inherit}
+.kl-poem .press-reader-bar a,.kl-poem .press-turns a{
+ display:inline-flex;align-items:center;min-height:44px;text-decoration:none
+}
+.kl-poem :is(.press-reader-bar,.press-turns) :is(a,button):hover{text-decoration:underline;text-underline-offset:4px}
+.kl-poem .press-type:not([hidden]){display:flex;align-items:center}
+.kl-poem .press-type button{min-width:44px;min-height:44px;color:inherit;background:none;padding:0 8px;font:inherit;border:0}
+.kl-poem .press-type button:disabled{opacity:.5;cursor:default}
+.kl-poem .press-type button[data-press-theme]{padding:0 0 0 12px;white-space:nowrap;border-left:1px solid var(--line)}
+.kl-poem .press-folio{margin:0;color:var(--rust);font:600 .72rem/1.5 var(--ui);text-transform:uppercase;letter-spacing:.14em}
+body.kl-poem .poem-heading{min-width:0;padding:0}
+body.kl-poem .poem-heading h1{font:600 clamp(2.75rem,5.2vw,4.05rem)/1.08 var(--display);text-wrap:balance;letter-spacing:-.035em;margin:12px 0}
+body.kl-poem .poem-heading h1:lang(or){font:400 clamp(2.4rem,4.3vw,3.35rem)/1.4 var(--odia-title);letter-spacing:normal}
+body.kl-poem .poem-heading h1:lang(hi){font:400 clamp(2.2rem,4vw,3.1rem)/1.35 'Tiro Devanagari Hindi',serif;letter-spacing:normal}
+body.kl-poem .poem-heading h1.long-title{font-size:clamp(2.1rem,3.7vw,2.8rem)}
+body.kl-poem .poem-heading .poem-byline{margin:6px 0 0;overflow-wrap:anywhere;font-size:1.2rem}
+body.kl-poem .poem-heading .press-rule{width:84px;margin:16px 0 0}
+body.kl-poem .poem-toolbar{margin:6px 0 0;border:none;padding:0}
+body.kl-poem .poem-toolbar .poem-actions{margin:0}
+body.kl-poem #experience-verse{--press-base:1.5rem;font-size:calc(var(--press-base) * var(--press-scale,1));line-height:1.7;overflow-wrap:anywhere}
+body.kl-poem #experience-verse:lang(or){--press-base:1.3125rem;line-height:1.95}
+body.kl-poem #experience-verse:lang(hi){--press-base:1.4375rem;line-height:1.8}
+.kl-poem #experience-verse .poem-line{line-height:inherit;min-height:0;padding-left:1.15em;text-indent:-1.15em}
+.kl-poem #experience-verse .line-words{text-indent:0}
+.kl-poem .press-turns{margin:10px 0 16px;flex-wrap:wrap;border-block:1px solid var(--line)}
+.kl-poem .poem-art .edition-glance{background:none;border-top:1px solid var(--line);padding:18px 0 0;border-radius:0}
+.kl-poem .poem-art .edition-glance [aria-current=page]{background:var(--panel)}
+@media(min-width:761px){
+ body.kl-poem #main{width:min(1104px,89%);grid-template-columns:minmax(0,55fr) minmax(0,41fr);column-gap:4%;row-gap:16px;margin-top:8px}
+ .kl-poem .press-reader-bar{grid-row:1}
+ body.kl-poem .poem-heading{grid-row:2}
+ body.kl-poem .reading-layout{grid-row:3}
+ body.kl-poem .poem-opening>.poem-art{grid-row:2/4;margin:6px 0 0!important}
+ body.kl-poem figure.poem-art>img{box-sizing:border-box;padding:6px;border:1px solid var(--line)}
+ body.kl-poem #main>:is(.poem-more,.byline,.poem-engagement,.press-turns){grid-column:1/-1}
+}
+@media(max-width:760px){
+ body.kl-poem .poem-heading{margin-top:8px}
+ body.kl-poem .poem-heading h1{font-size:2.65rem}
+ body.kl-poem .poem-heading h1:lang(or){font-size:2.375rem}
+ body.kl-poem .poem-heading h1:lang(hi){font-size:2.1875rem}
+ body.kl-poem .poem-heading h1.long-title{font-size:2rem}
+ body.kl-poem .poem-heading .press-rule{display:none}
+ body.kl-poem .poem-heading .poem-byline :is(img,.jan-mark){width:36px;height:36px;flex-basis:36px}
+ body.kl-poem .poem-opening>figure.poem-art{order:2;margin:8px 0 0!important}
+ body.kl-poem figure.poem-art>img{aspect-ratio:2;object-fit:cover}
+ body.kl-poem .reading-layout{order:3;margin-top:16px}
+ body.kl-poem #main>:is(.poem-more,.byline,.press-turns,.poem-engagement){order:5}
+ body.kl-poem #experience-verse{--press-base:1.25rem}
+ body.kl-poem #experience-verse:lang(or){--press-base:1.125rem}
+ body.kl-poem #experience-verse:lang(hi){--press-base:1.25rem}
+ .kl-poem .press-reader-bar,.kl-poem .press-turns{font-size:.8125rem;gap:4px}
+ .kl-poem .press-turns{justify-content:space-around}
+}
+@media print{.kl-poem .press-reader-bar,.kl-poem .press-turns{display:none}}

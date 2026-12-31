@@ -1,0 +1,68 @@
+/* Magazine pages share the reader's mulberry palette and appearance preference. */
+.kl-press .press-rule{display:flex;align-items:center;gap:14px;color:var(--rust);margin:24px 0;height:24px}
+.kl-press .press-rule::before,.kl-press .press-rule::after{content:"";height:1px;flex:1;background:var(--line)}
+.kl-press .press-rule svg{height:100%;width:auto;flex:none}
+.kl-press .site-header .press-rule{height:16px;gap:8px;margin:0}
+.kl-press .site-header .masthead{padding:16px 0;flex-wrap:wrap;gap:12px 20px}
+.kl-press .masthead .brand{font-size:clamp(2.2rem,3.6vw,2.75rem);letter-spacing:-.05em;gap:.07em;line-height:1}
+.kl-press .masthead .brand-symbol{width:.8em;height:.8em;flex-basis:.8em;margin-left:-.1em}
+.kl-press .masthead .nav{position:static;display:flex;justify-content:space-between;align-items:center;gap:clamp(14px,2vw,29px);border:0;padding:0;margin:0;flex-wrap:wrap;background:none}
+.kl-press .masthead .nav a{padding:8px 0;font:500 .9rem/1.5 var(--ui);min-height:40px;display:inline-flex;align-items:center}
+.kl-press .masthead .nav .mobile-home,.kl-press .masthead .menu{display:none}
+.kl-press .masthead .nav a[aria-current=page]{font-weight:650;color:var(--rust)}
+.kl-home .site-header .masthead{display:grid;grid-template-columns:1fr auto;gap:0;padding-bottom:0}
+.kl-home .masthead .brand{font-size:clamp(3rem,11vw,8.75rem);padding:0 0 .14em;justify-self:start;max-width:100%;min-width:0}
+.kl-home .site-header .nav{grid-column:1/-1;border-top:3px double var(--line);padding-top:3px;justify-content:flex-end}
+.kl-home .site-header .nav::before{content:"Monthly poetry magazine";margin-right:auto;font:620 .67rem/1.5 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
+.ph-date{text-align:right;font:500 1rem/1.4 var(--ui)}
+.ph-date strong{display:block;font:500 2.75rem/1.1 var(--display);color:var(--rust)}
+.kl-home .site-header .press-rule{margin-bottom:6px}
+.kl-home #main{padding-top:0;margin-top:0}
+.kl-home .ph-banner{padding:0;border:0;display:block;width:100%;height:clamp(210px,25.4vw,360px);overflow:hidden}
+.kl-home .ph-banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 54%}
+.kl-home .ph-intro{display:grid;grid-template-columns:45% 1fr;gap:5%;align-items:center;padding:32px 0 16px}
+.kl-home #main .ph-intro h1{font:600 clamp(2.7rem,5.25vw,4.2rem)/1.06 var(--display);margin:7px 0 0;letter-spacing:-.035em;color:var(--ink)}
+.kl-home .ph-label{display:block;color:var(--rust);font:620 .71rem/1.5 var(--ui);letter-spacing:.14em;text-transform:uppercase}
+.kl-home #main .ph-intro p{font:400 1.27rem/1.5 var(--serif);margin:0}
+.kl-home .ph-read{display:inline-flex;align-items:center;gap:12px;min-height:42px;color:var(--rust);border-bottom:1px solid;font:620 .94rem var(--ui);margin-top:4px}
+.kl-home .ph-selection h2{font:600 clamp(2.15rem,4vw,3rem)/1.08 var(--display);margin:0 0 20px;letter-spacing:-.035em}
+.ph-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.ph-card{display:block;min-width:0;color:var(--ink);overflow-wrap:anywhere}
+.ph-card .ph-art{width:100%;height:auto;display:block;aspect-ratio:1.5;object-fit:cover;margin-bottom:15px}
+.kl-home #main .ph-card h3{font:600 1.95rem/1.16 var(--display);margin:6px 0 10px}
+.kl-home #main .ph-card h3:lang(or){font:400 1.78rem/1.4 var(--odia-title)}
+.kl-home #main .ph-card h3:lang(hi){font:400 1.68rem/1.4 'Tiro Devanagari Hindi',serif}
+.ph-author{display:flex;gap:11px;align-items:center}
+.ph-author b{font:400 1.11rem/1.5 var(--serif)}
+.ph-author img,.ph-author i{display:grid;place-items:center;flex:none;border-radius:50%;width:42px;height:42px;object-fit:cover}
+.ph-author i{font:600 1rem var(--serif);color:var(--rust);background:var(--panel)}
+.kl-home #main .ph-selection+.press-rule+.section{border-top:0;padding-top:0;margin-top:0}
+@media(max-width:1100px){
+.kl-press .site-header .masthead{display:flex;align-items:center;gap:0;flex-wrap:wrap;padding:12px 0 0}
+.kl-press .masthead .brand{margin-right:auto}
+.kl-home .masthead .brand{font-size:clamp(2.6rem,11.6vw,7rem);padding:0}
+.kl-home .ph-date{margin-right:8px;font-size:clamp(.66rem,2.1vw,1rem)}
+.kl-home .ph-date strong{font-size:clamp(1.25rem,4vw,2.5rem)}
+.kl-press .site-header .masthead .nav{width:100%;justify-content:space-between;gap:0 8px;margin-top:8px;padding:0}
+.kl-home .site-header .nav::before{display:none}
+.kl-press .masthead .nav a{font-size:clamp(.8rem,2vw,.92rem);min-height:40px;width:auto}
+}
+@media(max-width:760px){
+.kl-home .ph-banner{height:48vw;margin-inline:-20px;width:calc(100% + 40px)}
+.kl-home .ph-intro,.ph-trio{display:block}
+.kl-home .ph-intro{padding:21px 0 0}
+.kl-home #main .ph-intro p{font-size:1.13rem;line-height:1.47;margin-top:12px}
+.ph-card{margin-bottom:24px}
+.kl-press #main .press-rule{height:19px;margin:18px 0}
+}
+@media(max-width:370px){
+.kl-press .site-header .masthead .nav{column-gap:5px}
+.kl-press .masthead .nav a{font-size:.76rem}
+}
+@media(max-width:420px){
+.kl-home .site-header .masthead .brand{font-size:10.6vw}
+}
+@media(max-width:359px){
+.kl-home .masthead .ph-date{display:none}
+.kl-home .site-header .masthead .brand{font-size:12vw}
+}

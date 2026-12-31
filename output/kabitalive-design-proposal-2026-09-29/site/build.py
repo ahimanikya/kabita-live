@@ -282,3 +282,7 @@ apply_ink_voice(R, [name for name, *_ in pages] + ['search.html'],
 
 from editor_workspace import render_editor_workspace
 render_editor_workspace(R)
+
+from press_pages import apply_press
+apply_press(R, cover_by_number[current_home_issue['number']],
+            [poem_route(pid) for pid in publication_poems], globals())
