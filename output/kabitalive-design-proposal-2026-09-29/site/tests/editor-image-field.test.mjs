@@ -87,3 +87,14 @@ test('stale private preview cannot replace a newer file selection',async t=>{
   assert.equal(x.root.all('img').length,1);
   assert.equal(x.root.all('img')[0].alt,'New image preview');
 });
+test('image status reports the source dimensions even in a smaller preview',async t=>{
+  const {root,choose}=setup(t);
+  const append=Element.prototype.append;
+  t.mock.method(Element.prototype,'append',function(...nodes){
+    append.apply(this,nodes);
+    for(const n of nodes)if(n.tag==='img'){n.width=30;n.height=20;}
+  });
+  await choose(file);
+  assert.equal(root.all('img')[0].width,30);
+  assert(root.all('p').some(n=>n.textContent?.startsWith('120 × 80 pixels.')));
+});

@@ -126,7 +126,7 @@ export function editImage(root, {month, id, artwork, upload, blob, active = () =
       preview.replaceChildren(img);
       apply.textContent = current ? 'Replace image' : 'Add image';
       apply.disabled = false;
-      status.textContent = img.width + ' × ' + img.height + ' pixels. Check the description, credit and permission.';
+      status.textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' pixels. Check the description, credit and permission.';
     } catch (error) {
       if (live() && version === ticket) reset(error.message);
     }
