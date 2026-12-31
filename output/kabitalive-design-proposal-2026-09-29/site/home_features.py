@@ -2,10 +2,11 @@
 from html import escape, unescape
 import json
 import unicodedata
+import re
 
 
 # Approved Issue 51 bylines without linked profiles, keyed by poem ID.
-_JANUARY_MARKS={881: 'ଅ', 882: 'ସୌ', 884: 'M', 885: 'R', 886: 'S', 887: 'N', 889: 'M', 894: 'S', 895: 'R'}
+_JANUARY_MARKS={881:'AB',882:'SP',884:'MS',885:'RT',886:'SC',887:'NI',889:'MG',894:'SC',895:'RB'}
 _JANUARY_PORTRAITS={883:'ପ୍ରତିମା ପଣ୍ଡା (ଲିପିପ୍ରଭା)',888:'Pragya Gour'}
 
 
@@ -19,30 +20,53 @@ def january_avatar(p, *, reader=False):
     if ident not in _JANUARY_MARKS:
         return ''
     color=('sea','ochre','rose')[(ident-881)%3]
-    lang='or' if ident<883 else 'en'
+    lang='en'
     return f'<span aria-hidden="true" class="jan-mark jan-{color}" lang="{lang}">{_JANUARY_MARKS[ident]}</span>'
 
 
 def byline_initial(name):
-    """Keep vowel signs and virama-linked consonants with the first letter."""
-    initial=''
-    linked=False
-    for char in unicodedata.normalize('NFC', name):
-        if not initial:
-            if char.isalpha():
-                upper=char.upper()
-                initial=upper if len(upper)==1 else char
-        elif unicodedata.category(char).startswith('M'):
-            initial+=char
-            linked=linked or unicodedata.combining(char)==9  # Virama
-        elif linked and char=='\u200d':
-            initial+=char
-        elif linked and char.isalpha():
-            initial+=char
-            linked=False
-        else:
-            break
-    return initial
+    """English-only badge. Keep the submitted byline and profile identity intact."""
+    titles=set('dr prof professor mr mrs ms shri sri smt shrimati srimati ଶ୍ରୀ ଶ୍ରୀମତୀ ଡା ଡଃ श्री श्रीमती डॉ'.split())
+    groups=[]
+    for part in re.split(r'[/|()（）]',unicodedata.normalize('NFC',name or '')):
+        words=''.join(c if unicodedata.category(c)[0] in 'LM' else ' '
+                      for c in part if c not in "’'\u200c\u200d").split()
+        while len(words)>1 and words[0].lower() in titles:
+            words.pop(0)
+        if words:
+            groups.append(words)
+    if not groups:
+        return ''
+    def latin(word):
+        return any('LATIN' in unicodedata.name(c,'') for c in word)
+    words=next((group for group in groups if all(map(latin,group))),groups[0])
+    # Odia and Devanagari use parallel consonant and vowel-sign offsets.
+    consonants='K KH G GH N CH CHH J JH N T TH D DH N T TH D DH N N P PH B BH M Y R R L L L V SH SH S H'.split()
+    vowels='A A I I U U RI L E E E AI O O O AU'.split()
+    signs='A I I U U RI RI E E E AI O O O AU'.split()+['']
+    def roman(word):
+        result=''
+        for i,c in enumerate(word):
+            if len(result)>=2:
+                break
+            base=ord(c)&~127
+            code=ord(c)-base
+            if base not in (0x900,0xb00):
+                result+=re.sub('[^A-Z]','',unicodedata.normalize('NFKD',c).upper())
+            elif 5<=code<=20:
+                result+=vowels[code-5]
+            elif 21<=code<=57 or code in (95,113):
+                j=i+1
+                if j<len(word) and ord(word[j])==base+60:
+                    j+=1
+                sign=ord(word[j])-base if j<len(word) else -1
+                result+=({95:'Y',113:'W'}[code] if code>57 else consonants[code-21])
+                result+=signs[sign-62] if 62<=sign<=77 else 'A'
+        return result
+    parts=list(filter(None,map(roman,words)))
+    if not parts:
+        return ''
+    return parts[0][0]+(parts[-1][0] if len(parts)>1 else (parts[0]*2)[1])
 
 
 def byline_avatar(p, name, *, reader=False):
@@ -51,8 +75,7 @@ def byline_avatar(p, name, *, reader=False):
     initial=byline_initial(name)
     if not initial:
         return ''
-    script=unicodedata.name(initial[0], '').split(' ')[0]
-    lang={'ORIYA':'or','DEVANAGARI':'hi'}.get(script,'en')
+    lang='en'
     color=('sea','ochre','rose')[ord(initial[0])%3]
     return f'<span aria-hidden="true" class="jan-mark jan-{color}" lang="{lang}">{escape(initial)}</span>'
 

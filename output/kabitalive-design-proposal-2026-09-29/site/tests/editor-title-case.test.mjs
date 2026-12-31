@@ -23,6 +23,10 @@ test('capitalization checks allow feedback without silently rewriting a submissi
  const d=draft();d.poems=Array.from({length:20},(_,i)=>({...newEntry('poem','p'+i),poet:'A Poet',authorId:'new-'+i,title:'LOVE',text:'Verse'}));
  const review=requestReview(d);assert.ok(review.reviewRequested);assert.equal(review.poems[0].title,'LOVE');assert.ok(titleTasks(review).length>=20);
 });
-test('single initial preserves native vowels and conjuncts',()=>{
- for(const [name,initial] of [[' “alice Brown”','A'],['ସୌଭାଗିନୀ ପରିଡା','ସୌ'],['ପ୍ରତିମା','ପ୍ର'],['श्रेया राय','श्रे'],['émile','É'],['ß','ß'],['','']])assert.equal(portraitInitial(name),initial);
+test('portrait badges have two English letters without changing the byline',()=>{
+ for(const [name,initial] of [
+  [' “alice Brown”','AB'],['ସୌଭାଗିନୀ ପରିଡା','SP'],['ପ୍ରତିମା','PR'],['श्रेया राय','SR'],['émile','EM'],['ß','SS'],['',''],
+  ['Dr. Rashmi Rekha Behera','RB'],['Nirbhay','NI'],['ନିର୍ଭୟ','NI'],['X','XX'],['श्री राम कुमार','RK'],
+  ['अक्षय / Akshay B.','AB'],['ବିନୋଦ (Vinod Mishra)','VM'],['ଡଃ ଅକ୍ଷୟ ବେହେରା','AB'],['P. D. James','PJ']
+ ])assert.equal(portraitInitial(name),initial,name);
 });

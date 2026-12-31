@@ -115,7 +115,7 @@ export function visualReview(d,directory=[]){
   if(!p.authorId||portraits.has(p.authorId))continue;
   const name=p.poet.trim()||p.title.trim()||'Unnamed author';
   if(p.portraitException?.trim())exceptions.push(name+' · '+p.portraitException.trim());
-  else tasks.push({id:p.id,field:'portrait-review',kind:'preparation',message:name+' needs a portrait. Add a photograph in Authors or explain why a single initial should be used.'});
+  else tasks.push({id:p.id,field:'portrait-review',kind:'preparation',message:name+' needs a portrait. Add a photograph in Authors or explain why two English letters should be used.'});
  }
  return {tasks,exceptions};
 }
@@ -124,13 +124,39 @@ export function isCapsTitle(title){
  return /\p{Lu}/u.test(title)&&!/[\p{Ll}\p{Lt}]/u.test(title);
 }
 export function portraitInitial(name){
- const text=String(name||'').normalize('NFC').replace(/^[^\p{L}]+/u,'');
- if(!text)return '';
- const first=typeof Intl.Segmenter==='function'
-  ?new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)[Symbol.iterator]().next().value.segment
-  :text.match(/^.[\p{M}]*/u)[0];
- const upper=first.toUpperCase();
- return [...upper].length===[...first].length?upper:first;
+ // Romanize only the badge. The submitted byline stays untouched.
+ const text=String(name||'').normalize('NFC').replace(/[’'‌‍]/gu,'');
+ const titles=/^(dr|prof|professor|mr|mrs|ms|shri|sri|smt|shrimati|srimati|ଶ୍ରୀ|ଶ୍ରୀମତୀ|ଡା|ଡଃ|श्री|श्रीमती|डॉ)$/iu;
+ const groups=text.split(/[\/|()（）]/u).map(part=>{
+  const words=part.match(/[\p{L}\p{M}]+/gu)||[];
+  while(words.length>1&&titles.test(words[0]))words.shift();
+  return words;
+ }).filter(words=>words.length);
+ const words=groups.find(g=>g.every(w=>/\p{Script=Latin}/u.test(w)))||groups[0]||[];
+ const consonants='K KH G GH N CH CHH J JH N T TH D DH N T TH D DH N N P PH B BH M Y R R L L L V SH SH S H'.split(' ');
+ const vowels={5:'A',6:'A',7:'I',8:'I',9:'U',10:'U',11:'RI',12:'L',13:'E',14:'E',15:'E',16:'AI',17:'O',18:'O',19:'O',20:'AU'};
+ const signs={62:'A',63:'I',64:'I',65:'U',66:'U',67:'RI',68:'RI',69:'E',70:'E',71:'E',72:'AI',73:'O',74:'O',75:'O',76:'AU',77:''};
+ const roman=word=>{
+  let result='';
+  for(let i=0;i<word.length&&result.length<2;i++){
+   const char=word[i],cp=char.charCodeAt(0);
+   const base=cp>=0xB00&&cp<0xB80?0xB00:cp>=0x900&&cp<0x980?0x900:0;
+   if(!base){result+=char.normalize('NFKD').toUpperCase().replace(/[^A-Z]/g,'');continue;}
+   const code=cp-base;
+   if(code in vowels)result+=vowels[code];
+   else if(code>=21&&code<=57||code===95||code===113){
+    if(word.charCodeAt(i+1)===base+60)i++;
+    const next=word.charCodeAt(i+1)-base;
+    const consonant=code===95?'Y':code===113?'W':consonants[code-21];
+    result+=consonant+(signs[next]??'A');
+   }
+  }
+  return result;
+ };
+ const parts=words.map(roman).filter(Boolean);
+ if(!parts.length)return '';
+ const first=parts[0];
+ return first[0]+(parts.length>1?parts.at(-1)[0]:first[1]||first[0]);
 }
 export function titleChecks(d){
  if(!requiresIssueArt(d))return [];

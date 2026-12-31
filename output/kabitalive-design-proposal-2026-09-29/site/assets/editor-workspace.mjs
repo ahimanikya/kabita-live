@@ -6,8 +6,8 @@ import {commentsList,statisticsList} from './editor-studio-lists.mjs';
 import {reportDescription,appendAudienceSummary} from './editor-statistics-summary.mjs';
 import {issueStatistics} from './editor-issue-statistics.mjs';
 import {editableIssue} from './editorial-policy.mjs';
-import {saveRecovery,readRecovery,clearRecovery,recoveryKey,preserveCopy,listCopies} from './editor-recovery.mjs?v=case1';
-import {portraitInitial,isCapsTitle,titleTasks,titleChecks,visualReview,requiresIssueArt,hasPortrait,blank,anthology,isAnthology,validate,blockers,checks,move,newEntry,needsEditorial,requestReview,reviewProblems,preparationTasks,contentStatus,filterContents,authorDirectory,validateAuthor,contentCategories,draftCategories,normalizeCategory,categoryKey,validatePortraitFile} from './editor-workspace-model.mjs?v=case1';
+import {saveRecovery,readRecovery,clearRecovery,recoveryKey,preserveCopy,listCopies} from './editor-recovery.mjs?v=pair1';
+import {portraitInitial,isCapsTitle,titleTasks,titleChecks,visualReview,requiresIssueArt,hasPortrait,blank,anthology,isAnthology,validate,blockers,checks,move,newEntry,needsEditorial,requestReview,reviewProblems,preparationTasks,contentStatus,filterContents,authorDirectory,validateAuthor,contentCategories,draftCategories,normalizeCategory,categoryKey,validatePortraitFile} from './editor-workspace-model.mjs?v=pair1';
 import {authors,defaults,coverSvg,publishedIssues} from './editor-workspace-data.mjs';
 let masterCategories=[],contentsFilters={};
 let sharedAuthors=[],directoryCursor='',directoryLoaded=false,directoryLoading=false,authorEditing=null,authorBusy=false;
@@ -117,8 +117,8 @@ function authorPicker(parent,p){
  }
  if(requiresIssueArt(draft)&&p.authorId&&!hasPortrait([...authors,...sharedAuthors].find(a=>a.id===p.authorId&&hasPortrait(a)))){
   const box=node('section',undefined,'review-group');box.id='portrait-review';box.tabIndex=-1;
-  box.append(node('strong','Author portrait missing'),node('p','Use a photograph with permission. If none is available, explain why a single initial should be used.','hint'),button('Open author profile',()=>visitAuthor(p)));
-  const reason=field(box,p,'portraitException','Reason for using a single initial',{area:true});
+  box.append(node('strong','Author portrait missing'),node('p','Use a photograph with permission. If none is available, explain why two English letters should be used.','hint'),button('Open author profile',()=>visitAuthor(p)));
+  const reason=field(box,p,'portraitException','Reason for using two English letters',{area:true});
   reason.value=p.portraitException||'';reason.maxLength=1000;
   parent.append(box);
  }
@@ -426,7 +426,7 @@ $('header-account').addEventListener('focusout',e=>{
 async function signedIn(who){actor=who;showAccount(cloud.profile?.());loadDirectory(true);$('publication-picker').hidden=false;$('cloud-controls').hidden=false;$('cloud-login').hidden=true;$('header-account').hidden=false;$('cloud-logout').hidden=false;cloudSay('Opening your drafts…');const available=await chooseMonth(cloud,defaults.month);
  availableMonths=available.options;
  await openIssue(available.month,{ask:dirty});if(cloudMonth){$('studio').hidden=false;$('edition-actions').hidden=publishedReadOnly;$('management').hidden=false;$('signin-panel').hidden=true;editionState();cloudSay('');$('find-author').hidden=$('studio-home').hidden=false;showOverview();}}
-async function connect(){try{const response=await fetch('runtime-config.json',{cache:'no-store'});if(!response.ok)throw Error('Workspace configuration unavailable.');const config=await response.json();if(!config.editorWorkspace?.enabled)throw Error('Shared editing is not activated. Please contact the administrator.');cloud=await import('./editor-workspace-service.js?v=case1');await cloud.prepare(config);$('cloud-login').disabled=false;const who=await cloud.resume?.();if(who)await signedIn(who);else cloudSay('Use your approved editorial Google account.');}catch(err){cloudSay(err.message);}}
+async function connect(){try{const response=await fetch('runtime-config.json',{cache:'no-store'});if(!response.ok)throw Error('Workspace configuration unavailable.');const config=await response.json();if(!config.editorWorkspace?.enabled)throw Error('Shared editing is not activated. Please contact the administrator.');cloud=await import('./editor-workspace-service.js?v=pair1');await cloud.prepare(config);$('cloud-login').disabled=false;const who=await cloud.resume?.();if(who)await signedIn(who);else cloudSay('Use your approved editorial Google account.');}catch(err){cloudSay(err.message);}}
 $('cloud-login').addEventListener('click',()=>operation(async()=>signedIn(await cloud.login())));
 $('cloud-month-form').addEventListener('submit',e=>{e.preventDefault();operation(()=>openIssue($('cloud-month').value));});
 async function saveNow(){try{await saveShared();}catch(e){note(e.message);$('notice').focus();}}

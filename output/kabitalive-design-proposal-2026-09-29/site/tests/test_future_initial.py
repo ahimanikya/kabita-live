@@ -9,15 +9,23 @@ from home_features import byline_avatar, byline_initial, render_home_features
 
 class FutureInitialTests(TestCase):
     def test_supported_scripts(self):
-        for name, mark in [('  “alice Brown”','A'),('ସୌଭାଗିନୀ ପରିଡା','ସୌ'),
-                           ('ପ୍ରତିମା ପଣ୍ଡା','ପ୍ର'),('श्रेया राय','श्रे'),
-                           ('e\u0301mile','É'),('ß','ß'),('','')]:
+        for name, mark in [('  “alice Brown”','AB'),('ସୌଭାଗିନୀ ପରିଡା','SP'),
+                           ('ପ୍ରତିମା ପଣ୍ଡା','PP'),('श्रेया राय','SR'),
+                           ('e\u0301mile','EM'),('ß','SS'),('Nirbhay','NI'),('ନିର୍ଭୟ','NI'),('Dr. Rashmi Rekha Behera','RB'),('ବିନୋଦ (Vinod Mishra)','VM'),('','')]:
             self.assertEqual(byline_initial(name), mark)
 
-    def test_existing_issues_preserved(self):
+    def test_historical_issues_and_january_initials(self):
         for issue in (None, 49, 50, 51):
             self.assertEqual(byline_avatar(dict(edition=issue,id=890,writer_id=457),'A B'),'')
-        self.assertIn('>ସୌ</span>',byline_avatar(dict(edition=51,id=882,writer_id=None),'ସୌଭାଗିନୀ ପରିଡା'))
+        self.assertIn('>SP</span>',byline_avatar(dict(edition=51,id=882,writer_id=None),'ସୌଭାଗିନୀ ପରିଡା'))
+
+    def test_january_badges(self):
+        import json
+        root=Path(__file__).resolve().parents[1]
+        for pid,letters in [(881,'AB'),(882,'SP'),(884,'MS'),(885,'RT'),(886,'SC'),(887,'NI'),(889,'MG'),(894,'SC'),(895,'RB')]:
+            poem=json.loads((root/f'content/editions/issue-51/poem-{pid}.json').read_text())
+            self.assertEqual(byline_initial(poem['author']),letters)
+            self.assertIn(f'lang="en">{letters}</span>',byline_avatar(poem,poem['author']))
 
     def test_linked_and_unlinked_byline_surfaces(self):
         root=Path(__file__).resolve().parents[1]
@@ -31,6 +39,6 @@ class FutureInitialTests(TestCase):
             with patch('writer_names.load_writer_profiles',return_value=[]):
                 home=render_home_features(root,dict(number=52,poem_ids=[99000]),{99000:poem},{},{},lambda t,lang:t)
             for result in (home,scope['edition_poet'](poem),scope['edition_poet'](poem,True),scope['poem_byline'](poem)):
-                self.assertIn('lang="or">ସୌ</span>',result)
+                self.assertIn('lang="en">SP</span>',result)
                 self.assertIn(poem['author'],result)
                 self.assertEqual('poet-99000.html' in result,bool(writer))
