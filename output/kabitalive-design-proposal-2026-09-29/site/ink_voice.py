@@ -7,6 +7,34 @@ from html import escape
 from hashlib import sha256
 
 
+def compact_directory(name, text):
+    """Only change directory openings, preserving reader controls and content."""
+    if re.fullmatch(r'archive(?:-\d{4})?\.html', name):
+        heading, opening = 'Archive', 'archive-opening'
+    elif name in ('poets.html', 'editorial-team.html'):
+        heading, opening = {
+            'poets.html': ('Poets', 'poets-opening'),
+            'editorial-team.html': ('Editors', 'page-head'),
+        }[name]
+    else:
+        return text
+    if 'assets/compact-directory.css' in text:
+        return text
+    pattern = rf'<section class="{opening}">.*?</section>'
+    def title(match):
+        search = ''
+        if heading == 'Poets':
+            search = match.group().split('<div class="poets-search">', 1)[1].split('</section>', 1)[0]
+            search = '<div class="poets-search">' + search.replace('Search a name in any script', 'Find a poet')
+        return f'<h1 class="directory-title">{heading}</h1>' + search
+    text, count = re.subn(pattern, title, text, count=1, flags=re.S)
+    if count != 1:
+        raise ValueError(f'Missing directory opening in {name}')
+    text = text.replace('poet-directory.js?v=3', 'poet-directory.js?v=4')
+    text = text.replace('<body class="', '<body class="compact-directory ', 1)
+    return text.replace('</head>', '<link rel="stylesheet" href="assets/compact-directory.css?v=1"></head>', 1)
+
+
 def favicon_link(site):
     """Use the current logo and refresh the browser cache when its artwork changes."""
     asset = 'assets/kabita-live-symbol-ink-voice.svg'
@@ -67,6 +95,6 @@ def apply_ink_voice(site, filenames, *, current_edition, current_cover):
         # Keep the established compact masthead/menu markup. The signature belongs on covers.
         if name == 'index.html':
             text = redesign_home(text, current_edition, current_cover)
-        path.write_text(text)
+        path.write_text(compact_directory(name, text))
         count += 1
     print(f'Ink & Voice: {count} assembled reader pages styled; cover artwork unchanged.')

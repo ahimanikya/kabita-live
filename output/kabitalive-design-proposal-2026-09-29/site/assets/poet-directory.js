@@ -57,8 +57,8 @@ function render(){
  const visible=new Set(matched.slice(0,limit));
  cards.forEach(c=>c.hidden=!visible.has(c));
  const n=Math.min(limit,matched.length);
- const label=stateIndex.mode==='surname'?'Surname':'First name';
- status.textContent=label+(stateIndex.letter?' · '+stateIndex.letter:'')+' · '+matched.length+(matched.length===1?' poet':' poets');
+ status.textContent=String(matched.length);
+ status.setAttribute?.('aria-label',matched.length+(matched.length===1?' poet':' poets'));
  progress.textContent=matched.length?`Showing ${n} of ${matched.length}`:'';
  more.hidden=n>=matched.length;empty.hidden=matched.length>0;clear.hidden=!input.value&&!stateIndex.letter;save();
 }
