@@ -749,7 +749,11 @@ function renderIssueStats(report){
  const box=$('issue-statistics');box.replaceChildren();const table=node('table'),caption=node('caption','Published issues · read-only');table.append(caption);
  const head=node('thead'),tr=node('tr');for(const label of ['Issue','Total edition views','Share / copy actions']){const th=node('th',label);th.scope='col';tr.append(th);}head.append(tr);table.append(head);const body=node('tbody');
  for(const issue of [...publishedIssues].sort((a,b)=>b.number-a.number)){
- const totals=issueStatistics(issue,report);const row=node('tr'),cell=node('th');cell.scope='row';const link=node('a',`${issue.month} ${issue.year} · Issue ${issue.number}`);link.href=`issue-${issue.number}.html`;link.target='_blank';link.rel='noopener';cell.append(link);row.append(cell,node('td',totals.visits===null?'Unavailable':totals.visits===0?'No recorded views':String(totals.visits)),node('td',totals.shares===null?'Unavailable':String(totals.shares)));body.append(row);
+ const totals=issueStatistics(issue,report);const row=node('tr'),cell=node('th');cell.scope='row';const link=node('a',`${issue.month} ${issue.year} · Issue ${issue.number}`);link.href=`issue-${issue.number}.html`;link.target='_blank';link.rel='noopener';cell.append(link);
+ if(issue.number===50&&report?.available&&!report.consentLimited&&(!report.period||report.period.slice(0,10)<='2026-12-31')){
+  cell.append(node('div','Partial data · tracking began 31 Dec 2026','hint'));
+ }
+ row.append(cell,node('td',totals.visits===null?'Unavailable':totals.visits===0?'No recorded views':String(totals.visits)),node('td',totals.shares===null?'Unavailable':String(totals.shares)));body.append(row);
  }table.append(body);box.append(table);appendAudienceSummary(box,report);
 }
 

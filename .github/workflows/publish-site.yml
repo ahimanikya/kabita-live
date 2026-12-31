@@ -27,6 +27,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      edition_routes: ${{ steps.edition.outputs.routes }}
     if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_approved
     runs-on: ubuntu-latest
     env:
@@ -76,6 +78,11 @@ jobs:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
       - name: Verify aggregate readership page coverage
         run: python3 "$GITHUB_WORKSPACE/tools/check_audience_pages.py" --runtime-config dist/runtime-config.json
+      - name: Check latest issue and poem routes against Studio
+        id: edition
+        run: |
+          routes=$(node tools/verify-edition-coverage.mjs)
+          echo "routes=$routes" >> "$GITHUB_OUTPUT"
       - name: Verify centralized AI production disclosure
         run: npm run check:disclosures
       - run: npm test
@@ -99,3 +106,18 @@ jobs:
       - name: Publish approved website
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Confirm live counter coverage without generating views
+        env:
+          ROUTES: ${{ needs.build.outputs.edition_routes }}
+        run: |
+          set -eu
+          test -n "$ROUTES"
+          for route in $ROUTES; do
+            for attempt in 1 2 3 4; do
+              code=$(curl -sS -I --max-time 15 -o /dev/null -w '%{http_code}' "https://asia-south1-kabita-live.cloudfunctions.net/audienceCount/coverage?path=$route") || code=000
+              if [ "$code" = 204 ]; then break; fi
+              if [ "$attempt" = 4 ]; then echo "::error::Missing live counter coverage for $route ($code)"; exit 1; fi
+              sleep 35
+            done
+          done

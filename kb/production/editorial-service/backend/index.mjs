@@ -1,5 +1,5 @@
 import {submissionProfileReview} from './profile-review.mjs';
-import {recordCount} from './audience.mjs';
+import {recordCount,checkCoverage} from './audience.mjs';
 import {initializeApp} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
 import {onCall,onRequest,HttpsError} from 'firebase-functions/v2/https';
@@ -21,6 +21,11 @@ export const authorProof=onRequest({...options,cors:['https://kabitalive.com','h
 // Dedicated account must have access ONLY to aggregate configuration/counters; no submissions or mail.
 export const audienceCount=onRequest({region:'asia-south1',serviceAccount:'audience-counter@kabita-live.iam.gserviceaccount.com',memory:'256MiB',timeoutSeconds:10,minInstances:0,maxInstances:1,concurrency:10,cors:['https://kabitalive.com','https://www.kabitalive.com']},async(req,res)=>{
  res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');
+ // Release checks verify a public path without incrementing any counters.
+ if(req.method==='HEAD'&&req.path==='/coverage'){
+  try{return res.status(await checkCoverage(req.query.path)?204:404).end();}
+  catch{return res.status(503).end();}
+ }
  if(req.method!=='POST')return res.status(405).end();
  if(!['https://kabitalive.com','https://www.kabitalive.com'].includes(req.get('origin'))||!req.is('application/json')||!req.rawBody||req.rawBody.length>512)return res.status(400).end();
  try{await recordCount(getFirestore('audience'),req.body);return res.status(204).end();}catch{return res.status(503).end();}
