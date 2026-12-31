@@ -241,3 +241,50 @@ body:has(#studio[hidden]) #sidebar-toggle,.overview-open #sidebar-toggle{display
 .directory-person img{object-fit:cover;border-radius:50%}
 .directory-bio{font:1rem/1.65 system-ui,Oriya,Hindi,sans-serif;white-space:pre-wrap}
 @media(max-width:900px){.directory-grid{grid-template-columns:minmax(0,1fr)}.directory-list{max-height:15rem}.author-toolbar{flex-wrap:wrap}.author-toolbar input{flex-basis:100%}}
+
+/* Keep the working area visible on narrow screens and in the dashboard. */
+.overview-open .topbar :is(#sidebar-toggle,#studio-home){display:none}
+.overview-open .topbar::before{content:"Kabita Live";font:600 1.25rem Literata,serif;color:var(--accent)}
+#studio-overview .dashboard-drafts h2{margin:0 0 .75rem}
+#studio-overview .dashboard-drafts button{background:white;border-color:var(--rule);padding:.8rem 1rem;border-radius:8px}
+#studio-overview .dashboard-drafts button:is(:hover,:focus-visible){background:var(--rose);border-color:var(--accent)}
+#studio-overview select{width:auto;margin:0 .5rem .25rem 0;min-height:44px}
+#studio-overview .issue-statistics tr:hover{background:var(--rose)}
+.article-list-view .filter-results:not([hidden]){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+.filter-results .article-list-status{position:static;width:auto;height:auto;clip-path:none;white-space:normal;font:14px system-ui;margin:0}
+.filter-results button,.proof-contents button{color:var(--accent);background:transparent;border:0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.proof-contents button{padding:.35rem;white-space:normal;overflow-wrap:anywhere;font:inherit}
+.proof-entry{scroll-margin-top:1rem}
+.proof-entry>button{margin:.4rem .5rem .4rem 0}
+.article-list-view tbody th button{font-size:15px;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+.article-list-view tbody tr:is(:hover,:focus-within)>*{background:#f3eaf0}
+#paper .review-actions{flex-wrap:wrap;gap:.5rem;margin-block:1rem}
+#paper .review-actions button:first-child{background:var(--accent);color:white}
+.review-summary{color:var(--accent);font-weight:600}
+@media(max-width:1150px){
+ .topbar .app-account :is(#find-author,#studio-home,#editor-install-open){display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;font-size:0;gap:0;line-height:0;border-color:transparent;background:transparent}
+ .topbar .app-account :is(#find-author,#studio-home,#editor-install-open):hover{background:var(--rose)}
+ .topbar .app-account :is(#find-author,#studio-home,#editor-install-open)::before{content:"";width:21px;height:21px;background:var(--accent);mask:var(--glyph) center/contain no-repeat}
+ #find-author{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E")}
+ #studio-home{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9'/%3E%3C/svg%3E")}
+ #editor-install-open{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6'/%3E%3C/svg%3E")}
+ .topbar #account-name{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ .topbar .app-account{gap:0;flex-wrap:nowrap}
+ .overview-open .topbar .app-account #studio-home{display:none}
+}
+@media(max-width:650px){
+ html{scroll-padding-block:5rem 6rem}
+ .topbar{gap:0;padding:4px;flex-wrap:nowrap}
+ .topbar .issue-summary{min-width:0;line-height:1.2}
+ .topbar .issue-summary strong{font-size:13px}
+ .topbar #edition-counts,.topbar #account-toggle>span:last-child{display:none}
+ .topbar .app-account{margin-left:auto}
+ .topbar #account-toggle{width:44px;justify-content:center;padding:0}
+ .device-actions{padding:.4rem .65rem calc(.4rem + env(safe-area-inset-bottom))}
+ .device-actions span{width:auto;flex:1 1 4rem}
+ .device-actions button{flex:0 1 auto;min-height:44px}
+ .article-list-view .paper,.entry-edit-view .paper{gap:6px}
+ .studio .paper :is(input,textarea,select){font-size: max(16px,1em)}
+ .proof-entry{scroll-margin-top:.5rem}
+ #studio-overview{padding:1rem}
+}
