@@ -98,3 +98,17 @@ test('image status reports the source dimensions even in a smaller preview',asyn
   assert.equal(root.all('img')[0].width,30);
   assert(root.all('p').some(n=>n.textContent?.startsWith('120 × 80 pixels.')));
 });
+test('a rejected file preserves typed alt text and credit and supports retry',async t=>{
+  const x=setup(t);
+  x.alt.value='A boat on the Mahanadi';
+  x.credit.value='Artist';
+  await x.choose({type:'image/jpeg',size:5242881});
+  assert.equal(x.alt.value,'A boat on the Mahanadi');
+  assert.equal(x.credit.value,'Artist');
+  assert.equal(x.picker.attrs['aria-invalid'],'true');
+  assert.equal(x.changes.length,0);
+  await x.choose(file);
+  assert.equal(x.picker.attrs['aria-invalid'],undefined);
+  assert.equal(x.permission.checked,false);
+  assert.equal(x.cancel.textContent,'Cancel selection');
+});

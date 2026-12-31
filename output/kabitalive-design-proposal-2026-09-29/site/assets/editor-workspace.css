@@ -56,7 +56,7 @@ header #cloud-login,header #header-account{margin-left:auto}header #header-accou
  .studio>.properties{grid-column:3;grid-row:1;overflow:auto;min-height:0;border-top:0;background:var(--paper);padding:20px 16px}
  .studio.sidebar-collapsed>#canvas{grid-column:1}.studio.sidebar-collapsed>.properties{grid-column:2}
  #edition-actions{flex-shrink:0;position:static;background:var(--paper);padding:12px 24px}
- #reconcile:not([hidden]),#import-preview:not([hidden]){margin-left:var(--studio-nav);max-height:45dvh;overflow:auto;flex-shrink:0}
+ #reconcile:not([hidden]){margin-left:var(--studio-nav);max-height:45dvh;overflow:auto;flex-shrink:0}
 }
 .pages #publication-picker{margin:0 0 14px;padding:0 0 14px}.pages .publication-tabs{grid-template-columns:1fr;gap:4px}.pages .publication-tabs button{border-radius:8px;font-size:14px;font-weight:600;min-height:44px;padding:10px 12px;background:var(--paper);border-color:transparent}.pages .publication-tabs button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
 .pages h1{font:600 12px/1.5 system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:8px 10px 12px}
@@ -288,3 +288,66 @@ body:has(#studio[hidden]) #sidebar-toggle,.overview-open #sidebar-toggle{display
  .proof-entry{scroll-margin-top:.5rem}
  #studio-overview{padding:1rem}
 }
+
+/* Keep the current byline visible during a change. */
+.entry-author .selected-author{min-width:0;flex-wrap:wrap;gap:.6rem;padding-bottom:0}
+.entry-author .selected-author button{overflow-wrap:anywhere;text-align:left;white-space:normal;max-width:100%;font-weight:600}
+.entry-author .selected-author img{border-radius:50%;object-fit:cover}
+.entry-author .selected-author+.author-chooser:not([open]){display:block}
+.entry-author .author-chooser summary{cursor:pointer;color:var(--accent);font-weight:600}
+.entry-author .author-chooser[open]{padding:.5rem 1rem 1rem;background:#fffdfb;border:1px solid var(--rule);border-radius:8px}
+.entry-author .author-results:not(:empty){margin-block:.6rem;max-height:17rem;overflow:auto}
+.entry-author .author-results button{min-height:44px;overflow-wrap:anywhere}
+.entry-author .author-chooser button{min-height:44px}
+.paper fieldset.studio-image .choice{display:flex;align-items:center;gap:.6rem;margin:0;font: .95rem/1.45 system-ui}
+.paper fieldset.studio-image .choice input{flex:none;margin:0}
+.paper fieldset.studio-image>label:not(.choice){display:grid;gap:.4rem;margin:0;font: .9rem/1.45 system-ui}
+.paper fieldset.studio-image>label :is(input:not([type=checkbox]),textarea){margin:0;font-size:1rem;border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+.paper fieldset.studio-image>button:first-of-type{background:var(--accent);color:white}
+.paper fieldset.studio-image [aria-invalid=true]{outline:2px solid #973640}
+.paper fieldset.studio-image:has([aria-invalid=true]) [role=status]{color:#92264c;font-weight:600}
+#import-preview:not([hidden]){width:min(42rem,94vw);margin:auto;max-height:90dvh;border:1px solid var(--rule);border-radius:14px;padding:clamp(1rem,3vw,1.6rem);background:var(--paper);color:var(--ink);overflow:auto}
+#import-preview::backdrop{background:#28152070}
+#import-preview h2{overflow-wrap:anywhere;margin:0 0 1rem;font-size:1.4rem}
+#import-preview label{display:block;font:600 .9rem/1.5 system-ui}
+#import-preview #import-type{width:100%;margin:.35rem 0 0}
+#import-preview #import-text{height:32dvh;min-height:7rem;margin:.5rem 0 1rem;border-color:var(--rule);background:white;color:var(--ink);border-radius:6px}
+#import-preview .actions{justify-content:flex-end}
+#import-preview .actions button{min-height:44px}
+
+/* Studio help stays outside the edition, including its print and preview content. */
+.guide-heading{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.guide-heading h1{margin:0}
+.guide-heading button,.tour-return{min-height:44px;color:var(--accent);font-weight:600}
+.guide-heading [data-tour],.tour-return{background:var(--rose);border-color:transparent}
+.tour-return{margin:0 0 .6rem}
+.account-popover [data-guide]{margin-block:0 .5rem}
+.topbar .guide-help{border-radius:50%;width:44px;height:44px;font-weight:600;color:var(--accent)}
+.overview-open .topbar .guide-help,body:has(#studio[hidden]) .topbar .guide-help{display:none}
+#studio-guide{width:min(43rem,95vw);padding:0;border:1px solid var(--rule);border-radius:15px;max-height:90dvh;color:var(--ink);background:var(--paper);box-shadow:0 20px 80px #32162633}
+#studio-guide[open]{display:flex;flex-direction:column}
+#studio-guide::backdrop{background:#28152070}
+#studio-guide header,#guide-controls{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:1rem 1.35rem;flex:none}
+#studio-guide header{border-bottom:1px solid var(--rule)}
+#studio-guide h2{font:600 clamp(1.35rem,4vw,1.9rem)/1.25 Literata,Georgia,serif;margin:0}
+#studio-guide small{color:var(--accent);letter-spacing:.12em;text-transform:uppercase;font-size:.75rem}
+#studio-guide button{min-height:44px}
+.guide-scroll{overflow:auto;overscroll-behavior:contain;padding:1rem 1.35rem 1.5rem;line-height:1.55}
+.guide-scroll p{margin:.2rem 0 1rem}
+.guide-scroll summary{cursor:pointer;color:var(--accent);font-weight:600;padding:.8rem 0;min-height:44px}
+.guide-scroll details{border-top:1px solid var(--rule)}
+.guide-scroll details button{margin-bottom:1rem}
+#studio-guide.touring summary{list-style:none;font-size:1.23rem}
+#studio-guide.touring summary::-webkit-details-marker{display:none}
+#guide-meter{width:100%;accent-color:var(--accent);height:8px}
+#guide-position{margin:.25rem 0 0;color:var(--muted);font-size:.875rem}
+#guide-controls{border-top:1px solid var(--rule)}
+#guide-back{margin-left:auto}
+.guide-notice:empty{display:none}
+@media(max-width:750px){
+ .topbar .guide-help{display:none}
+ .guide-heading button,#guide-controls button,#guide-close{font-size:.875rem;padding:.45rem .55rem}
+ #studio-guide header,#guide-controls,.guide-scroll{padding:.75rem}
+ #studio-guide header,#guide-controls{gap:.25rem}
+}
+@media(max-height:460px){#studio-guide[open]{display:block;overflow:auto}.guide-scroll{overflow:visible}}

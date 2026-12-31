@@ -54,3 +54,20 @@
  .compact-directory .site-header .masthead{gap:6px}
  .compact-directory #poet-index .index-options :is(button,select){padding-inline:4px;font-size:.75rem}
 }
+
+/* Poems keeps the reading and sharing tools next to search. */
+.compact-directory .poems-artistic{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px}
+.compact-directory .poems-artistic>.collection-contents{display:contents}
+.compact-directory .poems-artistic>:not(.directory-title),.compact-directory .poems-artistic .collection-contents>:not(.edition-icon-toolbar,.poem-finder-options){grid-column:1/-1;min-width:0}
+.compact-directory #main .poems-artistic .edition-icon-toolbar{grid-area:1/3;margin:0;padding:0;border:0}
+.compact-directory #main .poem-finder-options{grid-area:1/2;grid-template-columns:minmax(0,2.2fr) repeat(2,minmax(0,1fr));gap:12px;margin:0;min-width:0}
+.compact-directory .poem-finder .finder-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.compact-directory #main .poem-finder-options :is(input,select){border-radius:6px;height:44px;padding:6px 10px;background-color:var(--panel);min-width:0}
+.compact-directory #main .poem-finder-options #list-search{padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23713b55' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E");background-position:12px center;background-repeat:no-repeat;background-size:18px}
+.compact-directory .collection-contents .finder-summary{min-height:24px;margin:0}
+.compact-directory .collection-contents #filter-reset{min-height:36px}
+@media(max-width:1000px){.compact-directory #main .poem-finder-options{grid-area:2/1/3/-1}}
+@media(max-width:700px){
+ .compact-directory #main .poem-finder-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .compact-directory #main .poem-finder-options .search-field{grid-column:1/-1}
+}

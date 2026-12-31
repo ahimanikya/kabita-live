@@ -84,7 +84,7 @@ export function editImage(root, {month, id, artwork, upload, blob, active = () =
   const credit = field('Image credit', 'text');
   credit.maxLength = 300;
   const permission = field('I have permission to use this image.', 'checkbox');
-  const apply = element('button'), cancel = element('button', 'Cancel replacement'), remove = element('button', 'Remove image');
+  const apply = element('button'), cancel = element('button', artwork ? 'Cancel replacement' : 'Cancel selection'), remove = element('button', 'Remove image');
   for (const button of [apply, cancel, remove]) button.type = 'button';
   group.append(apply, cancel, remove, status);
   root.append(group);
@@ -93,6 +93,7 @@ export function editImage(root, {month, id, artwork, upload, blob, active = () =
   const live = () => group.isConnected && active();
   function reset(message) {
     version++;
+    cancel.textContent = current ? 'Cancel replacement' : 'Cancel selection';
     pending = null;
     file.value = '';
     preview.replaceChildren();
@@ -111,7 +112,8 @@ export function editImage(root, {month, id, artwork, upload, blob, active = () =
   file.onchange = async () => {
     if (!live() || busy) return;
     const chosen = file.files[0];
-    if (!chosen) return reset('No file chosen.');
+    if (!chosen) return;
+    file.oninput();
     const ticket = ++version;
     pending = null;
     permission.checked = false;
@@ -126,9 +128,14 @@ export function editImage(root, {month, id, artwork, upload, blob, active = () =
       preview.replaceChildren(img);
       apply.textContent = current ? 'Replace image' : 'Add image';
       apply.disabled = false;
-      status.textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' pixels. Check the description, credit and permission.';
+      status.textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' pixels. Select “' + apply.textContent + '” to attach it to the draft.';
     } catch (error) {
-      if (live() && version === ticket) reset(error.message);
+      if (!live() || version !== ticket) return;
+      const description = alt.value, attribution = credit.value;
+      reset(error.message);
+      alt.value = description;
+      credit.value = attribution;
+      invalid(file, error.message);
     }
   };
   cancel.onclick = () => {

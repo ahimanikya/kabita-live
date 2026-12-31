@@ -11,8 +11,9 @@ def compact_directory(name, text):
     """Only change directory openings, preserving reader controls and content."""
     if re.fullmatch(r'archive(?:-\d{4})?\.html', name):
         heading, opening = 'Archive', 'archive-opening'
-    elif name in ('poets.html', 'editorial-team.html'):
+    elif name in ('poems.html', 'poets.html', 'editorial-team.html'):
         heading, opening = {
+            'poems.html': ('Poems', 'page-head'),
             'poets.html': ('Poets', 'poets-opening'),
             'editorial-team.html': ('Editors', 'page-head'),
         }[name]
@@ -32,7 +33,10 @@ def compact_directory(name, text):
         raise ValueError(f'Missing directory opening in {name}')
     text = text.replace('poet-directory.js?v=3', 'poet-directory.js?v=4').replace('poet-directory.css?v=5', 'poet-directory.css?v=6')
     text = text.replace('<body class="', '<body class="compact-directory ', 1)
-    return text.replace('</head>', '<link rel="stylesheet" href="assets/compact-directory.css?v=1"></head>', 1)
+    if heading == 'Poems':
+        text = text.replace('A title, a poet, a remembered line', 'Title, poet or a remembered line')
+    version = 2 if heading == 'Poems' else 1
+    return text.replace('</head>', f'<link rel="stylesheet" href="assets/compact-directory.css?v={version}"></head>', 1)
 
 
 def favicon_link(site):
