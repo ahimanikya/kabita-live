@@ -1,10 +1,9 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {runInNewContext} from 'node:vm';
-const code=readFileSync('assets/poet-directory.js','utf8');
+import test from 'node:test';import assert from 'node:assert/strict';import {startDirectory} from '../assets/poet-directory.js';
 function fixture(saved=null){
  const nodes=Object.fromEntries(['poet-find','poet-clear','poet-more','poet-results','poet-progress','poet-empty'].map(id=>[id,{value:'',listeners:{},addEventListener(k,f){this.listeners[k]=f},focus(){}}]));
  const cards=Array.from({length:36},(_,i)=>({dataset:{search:i<30?'Sasmita Rout '+i:'Other Poet'},hidden:false,querySelector:()=>({focus(){}})}));
  const history={state:saved,replaceState(s){this.state=s}},events={},window={scrollY:780,addEventListener(k,f){events[k]=f},scrollTo(x,y){this.restored=y}};
- runInNewContext(code,{document:{getElementById:id=>nodes[id],querySelectorAll:()=>cards},history,window,requestAnimationFrame:f=>f()});
+ startDirectory({getElementById:id=>nodes[id],querySelectorAll:()=>cards},window,history,f=>f());
  return{nodes,cards,history,events,window,visible:()=>cards.filter(c=>!c.hidden)};
 }
 test('Back restores author query, show-more limit and scroll from this history entry',()=>{

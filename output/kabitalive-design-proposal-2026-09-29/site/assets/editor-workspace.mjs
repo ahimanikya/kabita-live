@@ -1,3 +1,4 @@
+import {nameIndex,mountIndex,indexLabel} from './name-index.mjs';
 import {chooseMonth,monthlyQuota,poemCount,previousPoets,filterAuthors} from './editor-months.mjs?v=studio-51c';
 import {editImage,showImage} from './editor-image-field.mjs';
 import {editPreparation,appendPoemProof,editEditorialPreparation,appendEditorialProof} from './editor-preparation-ui.mjs';
@@ -276,7 +277,7 @@ $('header-account').addEventListener('focusout',e=>{
 });
 async function signedIn(who){actor=who;showAccount(cloud.profile?.());loadDirectory(true);$('publication-picker').hidden=false;$('cloud-controls').hidden=false;$('cloud-login').hidden=true;$('header-account').hidden=false;$('cloud-logout').hidden=false;cloudSay('Opening your drafts…');const available=await chooseMonth(cloud,defaults.month);
  availableMonths=available.options;
- await openIssue(available.month,{ask:dirty});if(cloudMonth){$('studio').hidden=false;$('edition-actions').hidden=publishedReadOnly;$('management').hidden=false;$('signin-panel').hidden=true;editionState();cloudSay('');$('studio-home').hidden=false;showOverview();}}
+ await openIssue(available.month,{ask:dirty});if(cloudMonth){$('studio').hidden=false;$('edition-actions').hidden=publishedReadOnly;$('management').hidden=false;$('signin-panel').hidden=true;editionState();cloudSay('');$('find-author').hidden=$('studio-home').hidden=false;showOverview();}}
 async function connect(){try{const response=await fetch('runtime-config.json',{cache:'no-store'});if(!response.ok)throw Error('Workspace configuration unavailable.');const config=await response.json();if(!config.editorWorkspace?.enabled)throw Error('Shared editing is not activated. Please contact the administrator.');cloud=await import('./editor-workspace-service.js');await cloud.prepare(config);$('cloud-login').disabled=false;const who=await cloud.resume?.();if(who)await signedIn(who);else cloudSay('Use your approved editorial Google account.');}catch(err){cloudSay(err.message);}}
 $('cloud-login').addEventListener('click',()=>operation(async()=>signedIn(await cloud.login())));
 $('cloud-month-form').addEventListener('submit',e=>{e.preventDefault();operation(()=>openIssue($('cloud-month').value));});
@@ -284,7 +285,7 @@ async function saveNow(){try{await saveShared();}catch(e){note(e.message);$('not
 $('cloud-save').addEventListener('click',saveNow);$('device-save').addEventListener('click',saveNow);
 $('cloud-import').addEventListener('click',()=>operation(async()=>{if(!cloudMonth||cloudMonth!==draft.month)throw Error('Open the intended shared issue first.');const incoming=await cloud.selected(cloudMonth),known=new Set(draft.poems.map(p=>p.id)),added=incoming.filter(p=>!known.has(p.id));if(draft.poems.length+added.length>200)throw Error('Import would exceed 200 entries.');const next=validate({...draft,poems:[...draft.poems,...added]});if(added.length){remember();draft=next;selected=added[0].id;changed();render();}cloudSay(`Added ${added.length} selected poems without overwriting existing entries.`);}));
 $('cloud-history').addEventListener('click',()=>operation(async()=>{if(!cloudMonth)throw Error('Open a shared issue first.');const rows=await cloud.history(cloudMonth);$('cloud-revisions').replaceChildren(...rows.map(r=>node('li',`Revision ${r.revision} · ${r.updatedBy} · ${r.updatedAt||'Time pending'}`)));}));
-function clearPrivateDraft(){availableMonths=[];monthlyKey=defaults.month;$('monthly-switch')?.remove();overviewRequest++;$('issue-statistics').replaceChildren();$('overview-stat-status').textContent='';$('studio-home').hidden=true;$('studio-overview').hidden=true;document.body.classList.remove('overview-open');publishedReadOnly=false;masterCategories=[];sharedAuthors=[];directoryCursor='';directoryLoaded=false;directoryLoading=false;directoryAttempted=false;authorEditing=null;authorBusy=false;$('publication-picker').hidden=true;resetSubmissionLists();comparison=null;$('my-copy').value='';$('shared-copy').value='';$('studio').hidden=true;$('edition-actions').hidden=true;$('management').hidden=true;$('signin-panel').hidden=false;$('reconcile').hidden=true;$('recovery-list').replaceChildren();unwatch?.();unwatch=null;clearTimeout(saveTimer);epoch++;actor='';closeAccount();$('dashboard-drafts')?.remove();$('account-menu-name').textContent='';$('account-toggle').removeAttribute('aria-label');$('account-name').textContent='';$('account-initials').textContent='';cloudMonth='';cloudRevision=0;conflict=false;pendingRemote=null;replaceDraft(prepared());dirty=false;$('cloud-controls').hidden=true;$('cloud-login').hidden=false;$('cloud-logout').hidden=true;$('header-account').hidden=true;$('cloud-revisions').replaceChildren();$('open').value='';cancelImport();saveState('Sign in to save automatically across devices');note('');}
+function clearPrivateDraft(){availableMonths=[];monthlyKey=defaults.month;$('monthly-switch')?.remove();overviewRequest++;$('issue-statistics').replaceChildren();$('overview-stat-status').textContent='';$('find-author').hidden=$('studio-home').hidden=true;$('author-finder')?.remove();$('studio-overview').hidden=true;document.body.classList.remove('overview-open');publishedReadOnly=false;masterCategories=[];sharedAuthors=[];directoryCursor='';directoryLoaded=false;directoryLoading=false;directoryAttempted=false;authorEditing=null;authorBusy=false;$('publication-picker').hidden=true;resetSubmissionLists();comparison=null;$('my-copy').value='';$('shared-copy').value='';$('studio').hidden=true;$('edition-actions').hidden=true;$('management').hidden=true;$('signin-panel').hidden=false;$('reconcile').hidden=true;$('recovery-list').replaceChildren();unwatch?.();unwatch=null;clearTimeout(saveTimer);epoch++;actor='';closeAccount();$('dashboard-drafts')?.remove();$('account-menu-name').textContent='';$('account-toggle').removeAttribute('aria-label');$('account-name').textContent='';$('account-initials').textContent='';cloudMonth='';cloudRevision=0;conflict=false;pendingRemote=null;replaceDraft(prepared());dirty=false;$('cloud-controls').hidden=true;$('cloud-login').hidden=false;$('cloud-logout').hidden=true;$('header-account').hidden=true;$('cloud-revisions').replaceChildren();$('open').value='';cancelImport();saveState('Sign in to save automatically across devices');note('');}
 $('cloud-logout').addEventListener('click',()=>operation(async()=>{if(dirty&&!confirm('Sign out and remove this tab’s unsynced recovery copy? Save or download a backup first if needed.'))return;const signedOut=actor;await cloud.close();try{clearRecovery(sessionStorage,signedOut);}catch{}clearPrivateDraft();await connect();}));
 window.addEventListener('online',()=>{if(dirty)scheduleSave();});
 window.addEventListener('offline',()=>{keepRecovery();saveState(dirty?'Offline · recovery copy kept in this tab':'Offline · last shared revision retained');});
@@ -404,14 +405,69 @@ function renderContents(paper){
  search.addEventListener('input',draw);const filterPanel=node('details',undefined,'article-filters');filterPanel.append(node('summary','Filters'),filters,button('Clear filters',()=>{search.value=kind.value=language.value=stage.value=category.value='';draw();search.focus();}));paper.append(wrap,filterPanel,status,tableWrap);draw();
 }
 async function loadDirectory(reset=false){if(directoryLoading||!actor)return;directoryLoading=true;directoryAttempted=true;const who=actor;try{const rows=await cloud.authorEntries(reset?undefined:directoryCursor);if(actor!==who)return;if(reset)sharedAuthors=[];const map=new Map(sharedAuthors.map(a=>[a.id,a]));for(const row of rows)map.set(row.id,row);sharedAuthors=[...map.values()];directoryCursor=rows.length===25?rows.at(-1).id:'';directoryLoaded=true;if(selected==='authors'&&!authorEditing)render();}catch{if(actor===who)note('Shared author details could not load. Published authors remain available. Use Refresh shared authors to retry.');}finally{if(actor===who)directoryLoading=false;}}
+const directoryIndex={mode:'first',letter:'',script:'latin'};
 let directoryQuery='', directoryFilter='all', directoryId='', directoryPage=0, directoryReturn='';
 function resetDirectory(){
+ Object.assign(directoryIndex,{mode:'first',letter:'',script:'latin'});
  directoryQuery='';directoryFilter='all';directoryId='';directoryPage=0;directoryReturn='';
 }
 function visitAuthor(p){
  resetDirectory();directoryId=p.authorId;directoryReturn=p.id;goPage('authors');
  $('directory-profile')?.focus();
 }
+$('find-author').addEventListener('click',openFinder);
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'&&!$('find-author').hidden&&!document.querySelector('dialog[open]')){
+  e.preventDefault();openFinder();
+ }
+});
+function openFinder(){
+ if(!actor||authorBusy||$('author-finder'))return;
+ const dialog=node('dialog'),heading=node('h2','Find an author'),search=node('input');
+ dialog.id='author-finder';heading.id='finder-heading';dialog.setAttribute('aria-labelledby',heading.id);
+ const bar=node('div',undefined,'finder-bar');
+ bar.append(heading,button('Close',()=>dialog.close()));
+ search.type='search';search.placeholder='Name or author ID';search.setAttribute('aria-label',search.placeholder);
+ const all=authorDirectory(authors,sharedAuthors,draft.poems);
+ const index=nameIndex(all,a=>a.name),state={mode:'first',letter:'',script:'latin'};
+ const strip=node('div'),status=node('p'),list=node('div',undefined,'finder-list');
+ status.setAttribute('role','status');
+ dialog.append(bar,search,strip,status,list);
+ dialog.addEventListener('close',()=>dialog.remove());
+ document.body.append(dialog);
+ function open(a){
+  if(authorBusy||authorEditing&&!confirm('Leave these unsaved author details?'))return;
+  const back=document.body.classList.contains('overview-open')?'overview':selected;
+  dialog.close();authorEditing=null;resetDirectory();directoryId=a.id;
+  if(back!=='authors')directoryReturn=back;
+  showEdition();goPage('authors');$('directory-profile')?.focus();
+ }
+ function draw(){
+  const rows=index.indexed(state,filterAuthors(all,search.value,'all'));
+  status.textContent=(rows.length?rows.length+' '+(rows.length===1?'match':'matches')+' · ↑ ↓ to move, Enter to open':'No matches. Try another spelling or select All.')+(directoryCursor?' · More shared profiles in Authors':'');
+  list.replaceChildren();list.scrollTop=0;
+  for(const a of rows){
+   const b=button('',()=>open(a));
+   if(a.photo){const img=node('img');img.alt='';img.loading='lazy';img.src=a.photo;b.append(img);}
+   b.append(node('span',a.name),node('small',a.id.startsWith('writer-')?'#'+a.id.slice(7):'New'));
+   list.append(b);
+  }
+ }
+ mountIndex(strip,index,state,draw);
+ search.oninput=draw;
+ dialog.onkeydown=e=>{
+  if(e.isComposing||e.target!==search&&!list.contains(e.target))return;
+  if(e.key==='Enter'&&e.target===search){e.preventDefault();list.firstElementChild?.click();}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();
+   const next=e.target===search?(e.key==='ArrowDown'?list.firstElementChild:list.lastElementChild):
+    e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling;
+   (next||search).focus();
+  }
+ };
+ draw();dialog.showModal();search.focus();
+}
+
 function renderAuthors(paper){
  if(authorEditing){renderAuthorForm(paper);return;}
  const all=authorDirectory(authors,sharedAuthors,draft.poems);
@@ -427,20 +483,25 @@ function renderAuthors(paper){
  top.append(node('h2','Authors'),button('Add author',()=>{
   authorEditing={id:'new-'+crypto.randomUUID(),name:'',bio:'',revision:0};render();$('directory-name').focus();
  }));
- if(directoryReturn&&draft.poems.some(p=>p.id===directoryReturn))top.append(button('Back to entry',()=>goPage(directoryReturn)));
+ if(directoryReturn)top.append(button(directoryReturn==='overview'?'Back to dashboard':draft.poems.some(p=>p.id===directoryReturn)?'Back to entry':'Back to previous page',()=>{
+  const target=directoryReturn;directoryReturn='';
+  if(target==='overview')showOverview();else goPage(target);
+ }));
  toolbar.append(label,search);
  const filter=selectFilter(toolbar,'directory-filter','Show',[['all','All authors'],['draft','In this draft'],['published','Published profiles'],['new','New authors']],()=>{
   directoryFilter=filter.value;directoryId='';directoryPage=0;draw();
  });
  filter.value=directoryFilter;
- toolbar.append(button('Clear',()=>{search.value=directoryQuery=directoryId='';filter.value=directoryFilter='all';directoryPage=0;draw();search.focus();}));
+ toolbar.append(button('Clear',()=>{directoryIndex.letter='';redrawIndex();search.value=directoryQuery=directoryId='';filter.value=directoryFilter='all';directoryPage=0;draw();search.focus();}));
  const count=node('p',undefined,'author-count');count.setAttribute('role','status');
  const grid=node('div',undefined,'directory-grid'),side=node('div'),list=node('div',undefined,'directory-list'),pager=node('div',undefined,'directory-pager');
  const profile=node('section',undefined,'directory-profile');profile.id='directory-profile';profile.tabIndex=-1;profile.setAttribute('aria-label','Author details');
  side.append(list,pager);grid.append(side,profile);
  const footer=node('div',undefined,'actions');footer.append(button('Refresh authors',()=>loadDirectory(true)));
  if(directoryCursor)footer.append(button('Load more shared authors',()=>loadDirectory()));
- paper.append(top,toolbar,count,grid,footer);
+ const strip=node('div'),index=nameIndex(all,a=>a.name);
+ const redrawIndex=mountIndex(strip,index,directoryIndex,()=>{directoryPage=0;directoryId='';draw();});
+ paper.append(top,toolbar,strip,count,grid,footer);
  const size=10;
  function view(a){
   profile.replaceChildren();profile.hidden=!a;if(!a)return;
@@ -472,7 +533,7 @@ function renderAuthors(paper){
   profile.append(add,node('h4','Biography'),node('p',a.bio||'No biography saved yet.','directory-bio'));
  }
  function draw(){
-  const rows=filterAuthors(all,directoryQuery,directoryFilter,work);
+  const rows=index.indexed(directoryIndex,filterAuthors(all,directoryQuery,directoryFilter,work));
   const match=rows.findIndex(a=>a.id===directoryId);
   if(match>=0)directoryPage=Math.floor(match/size);
   const pages=Math.ceil(rows.length/size);
@@ -484,7 +545,7 @@ function renderAuthors(paper){
   for(const a of visible){
    const pick=button('',()=>{directoryId=a.id;draw();profile.focus();});
    pick.setAttribute('aria-pressed',String(a===current));pick.setAttribute('aria-controls',profile.id);
-   pick.append(node('strong',a.name||'Unnamed author'),node('small',(a.id.startsWith('writer-')?'#'+a.id.slice(7):'New · '+a.id.slice(-6))+(work.has(a.id)?' · '+work.get(a.id).length+' in draft':'')));
+   pick.append(node('strong',indexLabel(a.name||'',directoryIndex.mode)||'Unnamed author'),node('small',(a.id.startsWith('writer-')?'#'+a.id.slice(7):'New · '+a.id.slice(-6))+(work.has(a.id)?' · '+work.get(a.id).length+' in draft':'')));
    list.append(pick);
   }
   if(pages>1){

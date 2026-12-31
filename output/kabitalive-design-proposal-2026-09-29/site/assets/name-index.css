@@ -1,0 +1,37 @@
+.name-index{--ni-ink:var(--rust,var(--accent,#713b55));--ni-line:var(--line,var(--rule,#d4c8cf));font:500 14px/1.4 system-ui,sans-serif;margin:1rem 0;min-width:0}
+.index-options,.index-options>div,.index-letters{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.index-options{justify-content:space-between;margin-bottom:.65rem}
+.name-index button,.name-index select{font:inherit;color:var(--ni-ink);background:transparent;border:1px solid var(--ni-line);border-radius:6px;min-height:38px;min-width:34px;margin:0;padding:.35rem .6rem;cursor:pointer}
+.name-index .index-options button,.name-index select{min-height:42px;padding-inline:.85rem;width:auto}
+.name-index button[aria-pressed=true]{background:var(--ni-ink);color:var(--paper,#fff);border-color:var(--ni-ink)}
+.name-index button:enabled:hover{border-color:var(--ni-ink);text-decoration:underline;text-underline-offset:3px}
+.name-index button:disabled{opacity:.38;cursor:default}
+.name-index :focus-visible{outline:2px solid var(--ni-ink);outline-offset:2px}
+.name-index [hidden]{display:none!important}
+.name-index .index-letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(31px,100%),1fr));gap:3px}
+.name-index .index-letters button{padding-inline:0;min-width:0;border-color:transparent;width:100%;font-weight:600}
+.name-index .index-options span{margin-right:.5rem}
+.poet-card .index-label,.compact-index .card-label,.compact-index .poet-card>:not(.poet-card-identity),.compact-index .poet-card-identity>:not(h2){display:none}
+.poet-cards.compact-index{display:block;columns:2;column-gap:3rem}
+.compact-index .poet-card{break-inside:avoid;padding:12px 0}
+.compact-index .poet-card-identity{min-height:32px}
+.compact-index .index-label{display:block;font:500 18px/1.55 var(--reading,serif);overflow-wrap:anywhere}
+#author-finder{box-sizing:border-box;width:min(980px,96vw);max-height:92dvh;border:1px solid var(--rule);border-radius:14px;padding:clamp(12px,3vw,28px);background:var(--paper,#fff);color:inherit}
+#author-finder::backdrop{background:rgba(41,21,31,.46)}
+#author-finder .finder-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#author-finder h2{margin:0;font:600 22px system-ui}
+#author-finder input{width:100%;padding:12px;font:16px system-ui;border-radius:6px;border:1px solid var(--rule)}
+#author-finder p{font:14px/1.5 system-ui}
+.finder-list{max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+.finder-list button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;text-align:left;padding:8px 12px;border:1px solid transparent;background:transparent;color:inherit}
+.finder-list button:is(:focus,:hover){background:var(--rose,#f1e6e9);color:var(--accent,#713b55);outline-offset:-3px}
+.finder-list button span{overflow-wrap:anywhere}
+.finder-list button small{margin-left:auto}
+.finder-list img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+@media(max-width:700px){
+ .name-index .index-letters button{min-height:44px}
+ .poet-cards.compact-index{columns:1}
+ .name-index .index-letters{grid-template-columns:repeat(9,minmax(0,1fr))}
+ .name-index .index-options span{display:none}
+ .name-index .index-options button,.name-index select{padding-inline:.45rem}
+}
