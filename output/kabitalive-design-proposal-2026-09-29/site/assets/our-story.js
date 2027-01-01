@@ -1,11 +1,18 @@
-// Reveal nested reference disclosures for direct profile-to-credit links.
+// Open nested policies and move keyboard focus to the linked section.
 function revealStoryReference(hash = location.hash) {
   let id;
   try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
   const target = document.getElementById(id);
   if (!target) return;
-  for (let element = target; element; element = element.parentElement) {
+  const disclosure = id === 'creative-process' ? target.querySelector('details') : target;
+  for (let element = disclosure; element; element = element.parentElement) {
     if (element.tagName === 'DETAILS') element.open = true;
+  }
+  const summary = disclosure?.matches('details') ? disclosure.querySelector('summary') : null;
+  if (summary) summary.focus({preventScroll:true});
+  else if (target.matches('section, h1, h2, h3')) {
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
   }
   target.scrollIntoView();
 }

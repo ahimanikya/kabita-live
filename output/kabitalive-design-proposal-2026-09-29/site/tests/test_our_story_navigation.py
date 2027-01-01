@@ -25,22 +25,20 @@ class StoryNavigation(unittest.TestCase):
     def setUpClass(cls):
         cls.text = (ROOT/'about.html').read_text()
         cls.page = Page(cls.text)
-    def test_contents_targets_are_unique_and_sections_are_in_reading_order(self):
-        targets = ['story','editors','creative-process','editorial-policies','design','credits','privacy']
+    def test_section_targets_are_unique_and_sections_are_in_reading_order(self):
+        targets = ['story','editors','honorarium','editorial-policies','design','credits','creative-process','privacy']
         positions = []
         for target in targets:
             self.assertEqual(len(self.page.ids.get(target, [])), 1, target)
-            self.assertIn('#'+target, self.page.links)
             positions.append(self.text.index('id="'+target+'"'))
         self.assertEqual(positions, sorted(positions))
-        self.assertIn('aria-label="On this page"', self.text)
+        self.assertEqual(self.text.count('class="story-editor"'), 3)
     def test_native_supplements_and_privacy_start_collapsed(self):
         self.assertFalse(self.page.summary_headings)
         self.assertEqual(self.page.ids['privacy'][0][0], 'details')
         self.assertNotIn('open', self.page.ids['privacy'][0][1])
-        for name in ['story-design-details','story-team-details']:
-            rows = [x for x in self.page.details if name in x.get('class','').split()]
-            self.assertEqual(len(rows),1);self.assertNotIn('open',rows[0])
+        self.assertFalse(any('open' in row for row in self.page.details))
+
     def test_policy_words_and_fragments_survive_reordering(self):
         from html import escape
         for section in json.loads((ROOT/'data/editorial-policies.json').read_text())['sections']:
@@ -51,12 +49,26 @@ class StoryNavigation(unittest.TestCase):
         self.assertNotIn('thirty-languages-and-the-journey-of-a-poem.html', self.page.links)
         self.assertNotIn('The editorial desk</span>',self.text)
         self.assertNotIn('Artwork and image sources',self.text)
-        self.assertEqual(len(self.page.ids.get('credits-editors',[])),1)
-        self.assertIn('The care behind these pages.',self.text)
-        self.assertIn('not human staff',self.text)
+        for text in ['credits-writer-', 'credits-editors', 'credits-ahimanikya', 'Sonu Swayin',
+                     'Versatile IT', 'do not pay contributors', 'Biography references']:
+            self.assertNotIn(text, self.text)
+        self.assertIn('Issue 50 (December 2026)', self.text)
+        self.assertIn('<strong>₹500</strong>', self.text)
+        self.assertIn('about.html#honorarium', (ROOT/'submit.html').read_text())
+        for filename in ['editor-pradeep.html', 'editor-paresh.html', 'ahimanikya-satapathy.html']:
+            self.assertNotIn('about.html#credits-', (ROOT/filename).read_text())
+        self.assertIn('Behind the magazine', self.text)
+        for name in ['AI collaborators', 'Disha Dash', 'Anvesha Acharya', 'Samanta Chandrasekhar', 'Drishti Senapati']:
+            self.assertNotIn(name, self.text)
+        self.assertEqual(self.text.count('How we use AI'), 1)
+        self.assertRegex(self.text, r'<details>\s*<summary id="creative-process-title">How we use AI</summary>')
+        for target in ['editorial-policies', 'design', 'credits', 'privacy']:
+            tag, attrs = self.page.ids[target][0]
+            self.assertEqual(tag, 'details')
+            self.assertNotIn('open', attrs)
 
     def test_existing_disclosure_and_human_portrait_links_remain(self):
-        for fragment in ['credits-writers','credits-translations','credits-ahimanikya','creative-process-title','story-design-title']:
+        for fragment in ['credits-translations','creative-process-title','story-design-title']:
             self.assertIn(fragment,self.page.ids)
         for profile in ['editor-pradeep.html','editor-paresh.html','ahimanikya-satapathy.html']:
             self.assertIn(profile,self.page.links)

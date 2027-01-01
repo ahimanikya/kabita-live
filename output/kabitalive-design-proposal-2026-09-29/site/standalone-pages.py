@@ -169,7 +169,6 @@ upcoming=R/'upcoming.html';text=upcoming.read_text();upcoming.write_text(text)
 
 about=R/'about.html';text=about.read_text().replace('Reading responses are reviewed before appearing; they do not publish immediately.',
     'Reading responses go privately to the editorial desk. Poems can be shared with their title and poet intact.')
-text=text.replace('</main>',author_colophon()+'</main>')
 text=text.replace('</main>', '<section class="colophon" id="privacy"><h2>A little care for your privacy.</h2>'+
     ('<p>Private feedback is stored for the editorial team. New comments are submitted as “Reader” and appear publicly after editorial approval. Likes and comments use an anonymous browser identifier; they do not create a reader account. Clearing browser data can reset that identifier.</p>' if json.loads((R/'runtime-config.json').read_text()).get('engagement',{}).get('publicComments') else '<p>Feedback is sent privately to the editorial desk. Public comments are not enabled.</p>')+
     '<p>Reader response features use Google reCAPTCHA Enterprise and Firebase App Check to limit automated abuse. Google processes browser and network signals for this security check, separately from optional Analytics. Google’s <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms of Service</a> apply.</p>'+
@@ -177,7 +176,6 @@ text=text.replace('</main>', '<section class="colophon" id="privacy"><h2>A littl
     '<div id="analytics-settings" hidden><p>Optional Google Analytics helps us understand which pages readers visit. It is off until you choose to allow it. Messages and search terms are not sent to analytics.</p>'+
     '<button class="btn" id="allow-analytics">Allow analytics</button> <button class="btn" id="decline-analytics">Keep analytics off</button>'+
     '<p id="analytics-status" role="status"></p></div></section></main>')
-text=text.replace('<details><summary>Typefaces and their makers</summary>', '<details id="credits-translations"><summary>Poems and their languages</summary><div class="colophon-details"><p>Poems are presented in the language in which they were submitted, with their author and translator credits preserved. Additional website translations are not offered. The works belong to their respective rights holders.</p></div></details>'+'<details><summary>Typefaces and their makers</summary>')
 about.write_text(text)
 
 status={'schema_version':1,'complete_poem_texts':0,'excerpt_poems':len(sample_routes),'known_poem_records':len(catalogue),

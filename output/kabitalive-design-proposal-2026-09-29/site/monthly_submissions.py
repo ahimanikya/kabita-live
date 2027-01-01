@@ -5,7 +5,7 @@ def render_monthly_submission(root):
     path=root/'submit.html'
     text=path.read_text()
     body='''<main id="main" class="wrap monthly-form" tabindex="-1"><header class="monthly-opening"><span class="eyebrow">Odia · Hindi · English</span><h1>Send a poem</h1><p>Open throughout the year. Editors choose the edition month.</p></header>
-<p class="small">Read our <a href="about.html#editorial-policies">editorial policies</a>. Your entry stays private until approved for publication. Submissions are retained indefinitely. Keep your own copy.</p>
+<p class="small">Read our <a href="about.html#editorial-policies">editorial policies</a> and <a href="about.html#honorarium">honorarium policy</a>. Your entry stays private until approved for publication. Submissions are retained indefinitely. Keep your own copy.</p>
 <p id="monthly-status" role="status" tabindex="-1">Checking online submissions…</p>
 <noscript><p>Online submission needs JavaScript. Email your poem, title, name and short biography to <a href="mailto:kabitaliveweb@gmail.com">kabitaliveweb@gmail.com</a>.</p></noscript>
 <form id="monthly-form" action="submit.html" method="post" aria-labelledby="monthly-form-heading" hidden>
