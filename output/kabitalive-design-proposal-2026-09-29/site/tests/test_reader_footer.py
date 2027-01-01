@@ -9,7 +9,7 @@ class ReaderFooter(unittest.TestCase):
     def test_public_credit_and_navigation(self):
         for filename in ('index.html', 'about.html', 'poems.html', 'poets.html',
                          'archive.html', 'editorial-team.html', 'submit.html',
-                         'issue-50.html', 'poem-879.html', 'ahimanikya-satapathy.html'):
+                         *(f'issue-{n}.html' for n in range(1, 52)), 'poem-879.html', 'ahimanikya-satapathy.html'):
             with self.subTest(page=filename):
                 text = (ROOT / filename).read_text()
                 footer = text.split('<footer id="footer"', 1)[1].split('</footer>', 1)[0]

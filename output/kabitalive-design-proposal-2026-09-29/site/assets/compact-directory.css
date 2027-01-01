@@ -42,8 +42,8 @@
  .compact-directory :is(.poets-directory,.archive-directory){gap:8px}
  .compact-directory #poet-index .index-options{display:flex;gap:4px}
  .compact-directory #poet-index .index-options>div:last-child{margin-left:auto}
- .compact-directory #poet-index .index-letters{grid-template-columns:repeat(9,minmax(0,1fr))}
- .compact-directory #poet-index .index-letters button{min-height:36px}
+ .compact-directory #poet-index .index-letters{grid-template-columns:repeat(9,minmax(0,1fr));row-gap:4px}
+ .compact-directory #poet-index .index-letters button{min-height:44px}
  .compact-directory #poet-index .index-options :is(button,select){padding-inline:6px;font-size:.8125rem}
  .compact-directory .poets-search-field :is(input,button){padding-inline:7px}
  .compact-directory .archive-years{gap:4px}
