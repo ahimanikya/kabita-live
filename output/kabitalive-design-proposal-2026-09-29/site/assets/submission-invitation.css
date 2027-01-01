@@ -1,0 +1,67 @@
+/* Public journal only. Strong ink for the masthead, a quieter outline by the cover. */
+.site-theme .write-link,.kl-home .issue-actions .ph-read{
+ display:inline-flex;justify-content:center;align-items:center;gap:8px;flex:none;
+ font:600 .9375rem/1.25 var(--ui);min-height:44px;box-sizing:border-box;
+ padding:9px 16px;border:1px solid var(--rust);border-radius:5px;
+ background:var(--rust);color:var(--paper);text-decoration:none;margin:0
+}
+.site-theme .write-link:hover,.kl-home .issue-actions .ph-read:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.site-theme .write-link:focus-visible,.kl-home .issue-actions .ph-read:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+.kl-home .issue-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.kl-home .issue-actions .write-link{background:transparent;color:var(--rust)}
+.kl-home .issue-actions .write-link:hover{background:var(--rust);color:var(--paper)}
+.site-theme #main>.write-note{
+ grid-column:1/-1;order:10;display:flex;align-items:center;gap:clamp(18px,3vw,40px);
+ margin:32px auto 14px;width:100%;box-sizing:border-box;padding:24px 4%;
+ background:color-mix(in srgb,var(--rust) 6%,var(--paper));border-block:3px double var(--line)
+}
+.write-note>svg{width:56px;height:56px;transform:rotate(-9deg);color:var(--rust);flex:none}
+.write-note>div{flex:1}
+.write-note div>span{font:600 .6875rem/1.5 var(--ui);text-transform:uppercase;letter-spacing:.16em;color:var(--rust)}
+.site-theme #main .write-note h2{font:600 clamp(1.8rem,3vw,2.35rem)/1.1 var(--display);letter-spacing:-.03em;margin:4px 0 6px;color:var(--ink)}
+.site-theme #main .write-note p{margin:0;font:400 .9375rem/1.5 var(--ui);color:var(--ink)}
+@media(min-width:1101px){
+ .kl-home .site-header .masthead .nav{grid-column:1/-1;grid-row:2;padding-right:168px;min-height:58px}
+ .kl-home .masthead .write-top{grid-column:2;grid-row:2;justify-self:end;z-index:1;margin-top:4px}
+ .site-theme:not(.kl-press) .masthead{gap:16px}
+ .site-theme:not(.kl-press) .masthead .nav{margin-left:auto;gap:clamp(12px,1.55vw,24px)}
+}
+@media(max-width:1100px){
+ .kl-press .site-header .masthead .nav{order:3}
+ .site-theme .masthead .write-top{margin-left:auto;font-size:.875rem;padding:8px 12px;gap:6px}
+ .site-theme .masthead>.appearance-toggle,.site-theme .masthead>.menu{order:2;margin-left:0}
+ .site-theme.kl-home .ph-date{display:none}
+ .site-theme.kl-home .site-header .masthead .brand{font-size:clamp(2rem,9vw,5rem)}
+}
+@media(max-width:760px){
+ .site-theme #main>.write-note{flex-direction:column;gap:14px;text-align:center;padding:20px 14px}
+ .write-note>svg{display:none}
+ .kl-home .issue-actions{justify-content:center;gap:9px}
+ .kl-home .issue-actions :is(.ph-read,.write-link){font-size:.875rem;padding:9px 12px}
+ .site-theme .site-header .masthead{column-gap:3px}
+}
+@media(max-width:480px){
+ .site-theme .site-header .masthead .write-top{padding:8px;font-size:.8125rem}
+ .site-theme .site-header .masthead .brand{font-size:clamp(1.45rem,6.8vw,2rem);letter-spacing:-.055em}
+ .site-theme .masthead>.appearance-toggle,.site-theme .masthead>.menu{min-width:44px;width:44px;flex-basis:44px;padding-inline:8px}
+ .issue-actions svg,.site-theme:not(.kl-press) .write-top svg{display:none}
+}
+@media(max-width:420px){
+ .site-theme.kl-press .site-header .masthead .brand{font-size:clamp(1.35rem,6.45vw,1.7rem)}
+}
+@media(max-width:390px){
+ .site-theme .masthead .write-top svg{display:none}
+ .kl-home .issue-actions :is(.ph-read,.write-link){padding-inline:8px;font-size:.8125rem}
+}
+@media(max-width:389px){
+ .site-theme:not(.kl-press) .site-header .masthead .brand{font-size:6.05vw}
+ .site-theme:not(.kl-press) .site-header .masthead{column-gap:1px}
+ .site-theme:not(.kl-press) .masthead .write-top{padding-inline:6px}
+}
+@media(max-width:354px){
+ .site-theme:not(.kl-press) .site-header .masthead{flex-wrap:wrap}
+ .site-theme:not(.kl-press) .masthead .write-top{order:4;width:100%;margin-top:6px}
+}
+@media print{
+ .site-theme .masthead .write-top,.site-theme #main>.write-note,.issue-actions .write-link{display:none}
+}

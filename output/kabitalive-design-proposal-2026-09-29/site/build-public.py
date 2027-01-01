@@ -8,6 +8,7 @@ from urllib.parse import urlsplit,unquote
 from social_metadata import prepare, inject, robots_text, public_base
 from discovery import enrich, write_discovery
 from service_assets import service_assets
+from submission_invitation import invite
 from public_routes import is_reader_page
 from component_library import ROUTE as COMPONENT_LIBRARY_ROUTE, render_component_library
 from original_only import check_public_originals
@@ -29,7 +30,7 @@ social=prepare(root,pages)
 utility_pages={COMPONENT_LIBRARY_ROUTE:render_component_library(root)}
 pages=sorted(pages+list(utility_pages))
 def page_source(name):
-    return utility_pages[name] if name in utility_pages else (root/name).read_text()
+    return utility_pages[name] if name in utility_pages else invite(name, (root/name).read_text())
 refs=set()
 class Links(HTMLParser):
     def handle_starttag(self,tag,attrs):
