@@ -1,2 +1,76 @@
 .monthly-form{max-width:800px;padding-block:2rem 4rem}.monthly-opening h1{margin-block:.6rem 1rem}.monthly-form fieldset{border:0;padding:0;margin:1.5rem 0}.monthly-form label:not(.monthly-options label){display:block;margin-block:1.3rem .4rem}.monthly-form input:not([type=radio]):not([type=checkbox]),.monthly-form textarea,.monthly-form select{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;min-height:48px;padding:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--muted);border-radius:4px}.monthly-form textarea{resize:vertical;line-height:1.8}.monthly-form input:user-invalid,.monthly-form textarea:user-invalid{border:2px solid var(--rust)}.monthly-options{display:flex;gap:1rem;flex-wrap:wrap}.monthly-options legend{margin-bottom:.4rem}.monthly-options label,.monthly-consent{padding-block:.7rem;min-height:48px}.monthly-form input[type=radio],.monthly-form input[type=checkbox]{accent-color:var(--rust);width:20px;height:20px;vertical-align:middle}.monthly-form button{min-height:48px;white-space:normal}.monthly-form :focus-visible{outline:3px solid var(--rust);outline-offset:4px}.monthly-form [hidden]{display:none!important}.monthly-verse{white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--reading,var(--serif));line-height:1.9}.monthly-form #monthly-status{padding-block:1rem}.monthly-form dl{overflow-wrap:anywhere}.monthly-form dt{font-weight:600;margin-top:1rem}.monthly-form dd{margin:0;white-space:pre-wrap}.monthly-form button+button{margin-block:.5rem}
 .monthly-form>form>fieldset{border-block-start:1px solid var(--muted);padding-block-start:1rem;margin-block:2rem}.monthly-form>form>fieldset>legend{font-weight:600;font-size:1.25rem;padding-inline-end:.75rem}.monthly-stack{display:block}.monthly-stack label{display:block}.monthly-form details{margin-block:1.5rem}.monthly-form summary{cursor:pointer;min-height:48px;padding-block:.6rem}.monthly-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1.5rem}.monthly-form .monthly-actions button{margin:0}.monthly-form #monthly-author-preview img{display:block;object-fit:cover;margin-block:.75rem;border-radius:4px}.monthly-form .small{line-height:1.6}.monthly-form #monthly-result{padding:1.5rem;border:1px solid var(--muted);border-radius:4px}.monthly-form .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.monthly-form textarea{overflow-wrap:anywhere}.monthly-form input[type=file]{max-width:100%}
+
+/* Four-step submission desk */
+#main.monthly-form{width:min(940px,90%);max-width:none;padding:28px 0 52px;font:400 1rem/1.55 var(--ui);overflow-wrap:anywhere}
+.monthly-form :is(input,select,textarea,button,fieldset),.entry-column{min-width:0}
+#main.monthly-form a,#main.monthly-form summary,.entry-edits button,#monthly-clear,#entry-errors button{color:var(--rust);text-decoration:underline;text-underline-offset:3px}
+.monthly-form .monthly-opening,.entry-row,#entry-steps,.entry-edits{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#main .monthly-opening h1{font:620 clamp(2.55rem,5vw,3.5rem)/1.05 var(--display);letter-spacing:-.04em;margin:0}
+#main .monthly-opening p{margin:6px 0 0;font:1.2rem/1.45 var(--serif)}
+#main .monthly-opening label{font-size:.875rem;margin:0;display:flex;align-items:center;gap:12px}
+#main #guide-language{width:auto;padding:8px;min-height:44px}
+#entry-steps{margin:22px 0 26px;border-block:1px solid var(--line);scroll-margin-top:12px;gap:2px}
+.monthly-form button:not(.btn){color:var(--rust);background:transparent;border:0;font:520 .94rem var(--ui);cursor:pointer;margin:0;padding:6px}
+#entry-steps button{border-bottom:3px solid transparent;border-radius:0;color:var(--ink)}
+#entry-steps button[aria-current]{border-color:var(--rust);font-weight:680;color:var(--rust)}
+#entry-steps button:disabled{cursor:default;color:var(--muted)}
+#entry-steps button span{font:600 1.2rem var(--display)}
+.entry-grid{display:grid;grid-template-columns:minmax(0,1fr) 246px;gap:5%;align-items:start}
+#entry-aside{padding:20px;background:color-mix(in srgb,var(--rust) 6%,var(--paper));border-block:3px double var(--line)}
+#main #entry-aside h2{font:630 1.65rem/1.08 var(--display);color:var(--rust);margin:0}
+#main #entry-aside p,#main.monthly-form .small,#main .entry-row,#main #monthly-status{font:400 .9rem/1.55 var(--ui);margin:10px 0;color:var(--muted)}
+#main #monthly-status{padding:0;color:var(--rust)}
+#main #monthly-status:empty,#main #matches:empty{display:none}
+#main.monthly-form fieldset{margin:0 0 16px;border:0;padding:0;min-inline-size:0}
+#main.monthly-form legend{padding:0;margin-bottom:6px}
+#main.monthly-form form>fieldset>legend,#main #entry-rights legend,#main #monthly-summary-title{font:620 2rem/1.15 var(--display);margin:0 0 18px}
+#main.monthly-form label:not(.monthly-consent),#main.monthly-form .monthly-options legend{font:550 .95rem/1.45 var(--ui);margin:0 0 6px}
+#main.monthly-form :is(textarea,input:not([type=radio],[type=checkbox]),select):not(#guide-language){margin:0 0 16px;padding:10px 12px;background:color-mix(in srgb,var(--white) 64%,var(--paper));border-color:color-mix(in srgb,var(--muted) 58%,var(--paper));display:block}
+#main.monthly-form #monthly-poem,#main .monthly-verse{font:400 1.25rem/1.75 var(--serif);margin:0}
+#main.monthly-form #monthly-poem{height:230px;padding:14px}
+#main .entry-row{margin:6px 0;font-size:.85rem}
+#entry-count{white-space:nowrap}
+#main.monthly-form .monthly-options{gap:8px}
+#main.monthly-form .monthly-options:not(.monthly-stack) label{position:relative;flex:1 1 auto;border:1px solid var(--line);border-radius:5px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;color:var(--rust);cursor:pointer;min-height:46px;box-sizing:border-box;margin:0}
+.monthly-options label:has(input[type=radio]:checked){background:color-mix(in srgb,var(--rust) 10%,var(--paper));border-color:var(--rust)!important}
+#main.monthly-form .monthly-stack label,#main.monthly-form .monthly-consent{display:flex;align-items:flex-start;gap:10px;font:400 1rem/1.5 var(--ui);cursor:pointer;padding:10px 0;margin:0;box-sizing:border-box}
+.monthly-form :is(input[type=checkbox],input[type=radio]){flex:none;margin:2px 0 0}
+#main.monthly-form details{margin:0;border-bottom:1px solid var(--line)}
+.monthly-form summary{box-sizing:border-box}
+#main.monthly-form .monthly-actions{justify-content:space-between;align-items:center;margin:18px 0 4px}
+#main.monthly-form .btn{border-radius:5px;font:600 .95rem/1.4 var(--ui);padding:11px 16px}
+#main.monthly-form .btn.solid{margin-left:auto;background:var(--rust);color:var(--paper)}
+#main.monthly-form .btn.solid:disabled{opacity:.6}
+#monthly-clear{font-size:.85rem}
+#entry-errors{border-inline-start:3px solid var(--rust);padding:10px 16px;background:var(--panel);margin-bottom:18px}
+#entry-errors button{display:block;text-align:left}
+#main .entry-error{font:540 .95rem/1.5 var(--ui);color:var(--rust);margin:0 0 12px}
+#main.monthly-form [aria-invalid=true]{outline:2px solid var(--rust)}
+.entry-image{display:block;max-width:100%;max-height:240px;margin:10px 0}
+.verse-proof{padding:18px 0;border-block:1px solid var(--line)}
+#main .verse-proof h3{font-size:2.25rem;line-height:1.3;margin:0}
+#main .verse-proof p{margin:6px 0 20px}
+#main #monthly-summary dl{display:grid;grid-template-columns:34% 1fr;gap:10px;margin:24px 0}
+#main #monthly-summary dt{margin:0}
+#main #monthly-summary dd{min-width:0}
+#main #entry-guide{font:400 1.1rem/1.7 var(--serif);margin-top:0}
+@media(max-width:790px){
+ #main.monthly-form{padding-top:16px}
+ .entry-grid{display:block}
+ #entry-aside{margin:22px 0}
+ #main .monthly-opening{display:block;position:relative}
+ #main.monthly-form .monthly-opening label:not(.monthly-consent){position:absolute;top:0;right:0;font-size:0;gap:0}
+ #main .monthly-opening h1{font-size:clamp(1.9rem,8.6vw,2.55rem);padding-right:105px}
+ #main .monthly-opening p{margin-top:12px;font-size:1.05rem}
+ #main #guide-language{font-size:.9rem;max-width:102px}
+ #entry-steps{margin:14px 0 18px}
+ #entry-steps button,.entry-edits button{font-size:.83rem;padding:5px 2px}
+ #entry-steps button span{display:none}
+ #main.monthly-form #monthly-poem{height:192px}
+ #main.monthly-form .monthly-options:not(.monthly-stack) label{font-size:.9rem;padding:6px;gap:4px}
+ #main.monthly-form .monthly-options{gap:5px}
+ #main .entry-row{font-size:.79rem}
+ #main #monthly-summary dl{display:block}
+ #main #monthly-summary dt{margin-top:12px}
+}
