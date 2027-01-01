@@ -87,9 +87,10 @@ export async function openReview({id,month,service,directory,refresh}){
    box.textContent=matches.length?'Possible matches · confirm identity before linking':'No exact author match. Check other spellings in Authors.';
    for(const a of matches){
     const p=document.createElement('p');
-    p.textContent=a.name+' · '+(a.id.startsWith('writer-')?'#'+a.id.slice(7):'Studio '+a.id.slice(-6));
+    p.textContent=a.name+' · '+(a.id.startsWith('writer-')?'#'+a.id.slice(7):(a.revision?'Studio ':'Draft ')+a.id.slice(-6));
     box.append(p);
     if(!a.portrait&&!a.photo){p.append(' · No photo');continue;}
+    p.append(' · Photo on file ');
     const view=document.createElement('button');view.type='button';view.textContent='View profile photo';
     view.onclick=async()=>{
      view.disabled=true;
@@ -129,7 +130,7 @@ export async function openReview({id,month,service,directory,refresh}){
   $('.desk-match').before($('#submission-profile-review > div'));
   tools=reviewTools({stream:'monthly',service:()=>service,current:()=>({entry,decision}),reopen:async()=>{changed=true;await reload();},note});
   tools.reset(entry);
-  $('#review-entry').hidden=false;note('Private review · '+month);match();
+  $('#review-entry').hidden=false;note('Open draft · '+month+(decision.issueMonth?'   /   Assigned · '+decision.issueMonth:''));match();
  }catch(e){if(!closed)note(e.message||'Could not load the submission. Close and try again.');return;}
  form.onsubmit=async e=>{
   e.preventDefault();

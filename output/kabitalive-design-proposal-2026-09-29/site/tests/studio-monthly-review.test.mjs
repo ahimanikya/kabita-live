@@ -13,3 +13,12 @@ test('Studio cannot reject by saving a normal review decision',async()=>{
  await assert.rejects(desk.saveReview('test','declined','',0),/email/);
  await assert.rejects(desk.submissionAsset({id:'../private'},'photo'),/unavailable/);
 });
+import {authorDirectory} from '../assets/editor-workspace-model.mjs';
+test('review includes draft-only poets and prefers saved portraits for the same author ID',()=>{
+ const poem={authorId:'new-1',poet:'Sample Poet'},entry={name:poem.poet};
+ const list=shared=>candidates(entry,authorDirectory([],shared,[poem]));
+ assert.equal(list([])[0].id,poem.authorId);
+ const saved={id:poem.authorId,name:poem.poet,portrait:{credit:'Author'}};
+ assert.equal(list([saved]).length,1);
+ assert.equal(list([saved])[0].portrait.credit,'Author');
+});

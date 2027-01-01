@@ -1,4 +1,4 @@
-import {openReview,closeReview} from './editor-review.mjs?v=desk1';
+import {openReview,closeReview} from './editor-review.mjs?v=desk2';
 import {nameIndex,mountIndex,indexLabel} from './name-index.mjs';
 import {chooseMonth,monthlyQuota,poemCount,previousPoets,filterAuthors} from './editor-months.mjs?v=studio-51c';
 import {editImage,showImage} from './editor-image-field.mjs';
@@ -538,7 +538,7 @@ async function loadSubmissions(stream,reset=false){
        if(ticket!==inboxGeneration||!actor)throw Error('Session changed.');
        all.push(...batch);cursor=batch.length===25?batch.at(-1).id:null;
       }while(cursor);
-      return authorDirectory(authors,all,[]);
+      return authorDirectory(authors,all,draft.poems);
      },
      refresh:()=>{if(ticket===inboxGeneration&&actor)loadSubmissions(stream,true);}
     }));
