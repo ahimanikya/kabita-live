@@ -25,6 +25,16 @@ class PressPages(unittest.TestCase):
                 continue
             issue = path.read_text()
             self.assertIn('kl-press kl-edition', issue, path.name)
+            self.assertEqual(issue.count('class="pe-panorama"'), 1, path.name)
+            self.assertEqual(issue.count('id="edition-cover"'), 1, path.name)
+            self.assertIn('href="#edition-cover"', issue)
+            banner = issue.split('class="pe-panorama"', 1)[1].split('</a>', 1)[0]
+            art = re.search(r'class="pe-landscape" src="([^"]+)"', banner)[1]
+            self.assertTrue((public/art).is_file(), art)
+            self.assertIn(f'href="{art}"', banner)
+            full = issue.split('id="edition-cover"', 1)[1]
+            self.assertEqual(re.search(r'viewBox="[^"]+"', banner)[0],
+                             re.search(r'viewBox="[^"]+"', full)[0])
             rows = re.findall(r'<article class="poem-row edition-poem-row".*?</article>', issue, re.S)
             self.assertTrue(rows, path.name)
             for row in rows:

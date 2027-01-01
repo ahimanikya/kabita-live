@@ -80,3 +80,24 @@
  .kl-edition #main .pe-columns .edition-cover{width:55%;max-width:215px}
  .kl-edition #main .pe-columns .edition-story h2{font-size:2rem}
 }
+
+/* Panoramic crop with the complete front cover inset. */
+.kl-edition #main .pe-panorama{position:relative;height:min(16.8vw,202px);margin:clamp(10px,1.25vw,15px) 0 0}
+.kl-edition #main .pe-panorama>.pe-landscape{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 54%}
+.kl-edition #main .pe-panorama>.pe-inset{display:block;position:absolute;right:4%;top:50%;transform:translateY(-50%);height:85.714%;aspect-ratio:2/3;padding:0;border:0;outline:clamp(2px,.23vw,3px) solid var(--paper,#faf7f7);box-shadow:0 5px 15px #22171a77}
+.kl-edition #main .pe-inset>svg{display:block;width:100%;height:100%}
+.kl-edition #main .pe-inset:focus-visible{outline:3px solid var(--ink);outline-offset:4px;box-shadow:0 0 0 8px var(--paper,#faf7f7)}
+.kl-edition #main .pe-panorama+.pe-heading{margin:clamp(12px,1.6vw,19px) 0 8px;align-items:center}
+.kl-edition #main .pe-heading+.press-rule{height:18px;margin:0 0 16px}
+@media(max-width:760px){
+ .kl-edition #main .pe-panorama{height:33.6vw;margin:3vw -20px 0}
+ .kl-edition #main .pe-panorama+.pe-heading{margin:8px 0 3px}
+ .kl-edition #main .pe-heading h1{font-size:clamp(1.75rem,7.6vw,2.35rem);margin-top:4px}
+ .kl-edition #main .pe-heading+.press-rule{height:16px;margin:0 0 8px}
+ .kl-edition #main .pe-painting{margin-bottom:12px}
+ .kl-edition #main .pe-painting img{aspect-ratio:2.1;object-position:50% 57%}
+}
+@media(max-width:350px){
+ .kl-edition .site-header .masthead .nav{column-gap:2px}
+ .kl-edition .site-header .masthead .nav a{min-width:44px}
+}

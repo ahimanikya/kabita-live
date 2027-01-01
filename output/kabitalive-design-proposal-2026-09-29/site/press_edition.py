@@ -5,6 +5,7 @@ from functools import lru_cache
 from html import escape
 
 from image_delivery import enhance
+from cover_layout import catalogue, delivery, render_cover
 
 LANGS = {'or': ('ଓଡ଼ିଆ', 'Odia'), 'hi': ('हिन्दी', 'Hindi'), 'en': ('English', 'English')}
 RULE = '<div class="press-rule" aria-hidden="true"></div>'
@@ -57,6 +58,18 @@ def _feature(root, groups):
             + _tabs('feature', groups) + '</div>' + ''.join(panels) + '</section>')
 
 
+def _panorama(root, n):
+    artwork = catalogue(root)[str(n)]['artwork']
+    src = delivery(root).get(artwork, {}).get('src', artwork)
+    # Crop only the background. The inset uses the complete approved cover,
+    # including the original SVG typography on earlier issues.
+    card = render_cover(root, n, 'Front cover', card=True)
+    front = card[card.index('<svg'):card.index('</svg>')+6]
+    return (f'<div class="pe-panorama"><img class="pe-landscape" src="{escape(src)}" '
+            f'alt="" fetchpriority="high"><a class="pe-inset cover-b" href="#edition-cover" '
+            f'aria-label="View the full cover of issue {n}">{front}</a></div>')
+
+
 def apply_edition(root, doc, n, env):
     poems = json.loads((root/f'assets/reading-editions/issue-{n}.json').read_text())['poems']
     # Retain the original cover viewer, editorial, collection actions, articles,
@@ -70,6 +83,7 @@ def apply_edition(root, doc, n, env):
     links, story = info.split('</nav>', 1)
     head = (f'<div class="pe-heading"><div><span class="pe-kicker">Issue {n} · {len(poems)} poems</span>'
             f'<h1>{date}</h1></div>' + links.replace('Read Poems', 'Contents ↓').replace('Read Editorial', 'Editorial ↓') + '</nav></div>')
+    figure = figure.replace('<figure class="edition-cover">', '<figure class="edition-cover" id="edition-cover" tabindex="-1">', 1)
     cover = (figure + '</figure><div><span class="pe-kicker">On the cover</span>' + story)
     body_start = doc.index('<div class="poem-list edition-poem-list">', end)
     body_end = doc.index('</article></div>', body_start) + len('</article></div>')
@@ -92,4 +106,4 @@ def apply_edition(root, doc, n, env):
     contents = (tools + _tabs('contents', groups, len(rows)) + '</div>'
                 f'<div class="poem-list edition-poem-list pe-columns{layout}" style="--pe-cols:{len(groups)}">'
                 + lists + cover + '</div>')
-    return doc[:start] + head + _feature(root, groups) + RULE + contents + doc[body_end:]
+    return doc[:start] + _panorama(root, n) + head + RULE + _feature(root, groups) + RULE + contents + doc[body_end:]

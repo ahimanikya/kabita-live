@@ -88,7 +88,8 @@ def apply_press(root, edition, routes, env):
         doc = doc.replace(RULE, RULE.replace('</div>', ORNAMENT+'</div>'))
         styles = '<link rel="stylesheet" href="assets/press.css?v=1">'
         if kind!='home':
-            styles += f'<link rel="stylesheet" href="assets/press-{kind}.css?v=1">'
+            version = 2 if kind == 'edition' else 1
+            styles += f'<link rel="stylesheet" href="assets/press-{kind}.css?v={version}">'
         styles += f'<script defer src="assets/press-{kind}.js?v=1"></script>'
         if kind=='home':
             styles = styles.replace('press-home.js?v=1','press-home.js?v=2')
