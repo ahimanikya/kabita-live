@@ -28,7 +28,7 @@ class FutureInitialTests(TestCase):
 
     def test_archive_homepage_portraits_take_priority_over_initials(self):
         root=Path(__file__).resolve().parents[1]
-        for writer,name,letters in [(258,'Gargi Sarkhel Bagchi','GB'),(416,'Nutan Sarawagi','NS'),(457,'Madhusudan Mishra',None)]:
+        for writer,name,letters in [(233,'Manju Chouhan','MC'),(258,'Gargi Sarkhel Bagchi',None),(416,'Nutan Sarawagi',None),(485,'Madhu Gangopadhyay',None),(457,'Madhusudan Mishra',None)]:
             poem=dict(edition=10,id=246,writer_id=writer,author=name,title='Example',language='en',status='captured_full_text',text='Verse')
             with patch('writer_names.load_writer_profiles',return_value=[]):
                 home=render_home_features(root,dict(number=10,poem_ids=[246]),{246:poem},{},{},lambda t,lang:t)
@@ -48,7 +48,7 @@ class FutureInitialTests(TestCase):
         self.assertTrue((root/'assets/january51/881.webp').is_file())
         self.assertIn('assets/january51/881.webp',byline_avatar(akshaya,akshaya['author']))
         self.assertNotIn('881.webp',byline_avatar(dict(akshaya,author='Another poet'),'Another poet'))
-        for pid,letters in [(882,'SP'),(884,'MS'),(885,'RT'),(886,'SC'),(887,'NI'),(889,'MG'),(894,'SC'),(895,'RB')]:
+        for pid,letters in [(882,'SP'),(884,'MS'),(885,'RT'),(886,'SC'),(887,'NI'),(894,'SC'),(895,'RB')]:
             poem=json.loads((root/f'content/editions/issue-51/poem-{pid}.json').read_text())
             self.assertEqual(byline_initial(poem['author']),letters)
             self.assertIn(f'lang="en">{letters}</span>',byline_avatar(poem,poem['author']))

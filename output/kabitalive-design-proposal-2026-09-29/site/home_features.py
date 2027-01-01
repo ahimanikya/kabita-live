@@ -6,7 +6,7 @@ import re
 
 
 # Approved Issue 51 bylines without linked profiles, keyed by poem ID.
-_JANUARY_MARKS={882:'SP',884:'MS',885:'RT',886:'SC',887:'NI',889:'MG',894:'SC',895:'RB'}
+_JANUARY_MARKS={882:'SP',884:'MS',885:'RT',886:'SC',887:'NI',894:'SC',895:'RB'}
 _JANUARY_PORTRAITS={881:'ଅକ୍ଷୟ ବେହେରା',883:'ପ୍ରତିମା ପଣ୍ଡା (ଲିପିପ୍ରଭା)',888:'Pragya Gour'}
 
 
