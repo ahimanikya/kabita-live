@@ -1,3 +1,4 @@
+import {monthlyReviewData} from './monthly-review-data.mjs';
 import {confirmedAuthorId,submissionPermissionNotes} from './editor-submission-transfer.mjs';
 import {transferSubmission} from './editor-submission-transfer.mjs';
 import {editableIssue} from '../assets/editorial-policy.mjs';
@@ -162,4 +163,8 @@ async function decodeIssueImage(file){
 
 export function assertReviewIdentity(d,month,row){
  if(d.month!==month||row.month!==month||row.issue!==d.issue)throw Error('Issue number or month does not match the shared draft. Reopen the correct issue before approval.');
+}
+
+export function reviewDesk(){
+ return {...monthlyReviewData({db,auth,app}), editorial, portraitBlob};
 }

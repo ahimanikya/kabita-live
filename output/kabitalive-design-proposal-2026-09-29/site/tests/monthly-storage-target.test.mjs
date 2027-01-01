@@ -14,7 +14,8 @@ test('upload recovery uses the approved explicit bucket even when shared Firebas
 });
 test('reviewer attachment read uses same explicit private bucket and 5MiB bound',async()=>{
  let call;const ctx=vm.createContext({getStorage:(_app,url)=>{assert.equal(url,bucket);return {url};},ref:(storage,path)=>({storage,path}),getBlob:async(target,limit)=>{call={target,limit};return 'private blob';}});
- vm.runInContext(source('monthly-review-service.mjs'),ctx);
- assert.equal(await ctx.submissionAsset({id,uid:'approved-user',artwork:{size:10}},'artwork'),'private blob');
+ vm.runInContext(source('monthly-review-data.mjs'),ctx);
+ const desk=ctx.monthlyReviewData({app:{}});
+ assert.equal(await desk.submissionAsset({id,uid:'approved-user',artwork:{size:10}},'artwork'),'private blob');
  assert.equal(call.target.path,`monthly-submissions/approved-user/${id}/artwork`);assert.equal(call.limit,5242880);
 });

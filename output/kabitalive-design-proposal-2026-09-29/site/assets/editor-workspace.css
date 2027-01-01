@@ -400,3 +400,50 @@ body :is(button,nav a,.pages a,.pages select,.topbar select,.topbar a:not(.brand
 .title-case-check:not([hidden]){margin:.5rem 0 1rem;padding:.7rem 1rem;border-inline-start:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent);font-size:.95rem}
 .title-case-check .choice{margin:.4rem 0 0}
 .studio-author-initial{display:inline-grid;place-items:center;width:2.5rem;height:2.5rem;margin-inline-end:.6rem;border-radius:50%;background:var(--accent);color:white;font-weight:600;vertical-align:middle}
+
+/* Review a monthly contribution without leaving the current issue. */
+#monthly-inbox .review-open {
+ color:var(--accent); background:none; border:none; text-align:start; padding:6px 0;
+ min-height:44px; font:inherit; text-decoration:underline; text-underline-offset:4px;
+ white-space:normal; overflow-wrap:anywhere
+}
+#studio-review {
+ width:min(980px,96vw); max-width:100vw; max-height:92dvh; margin:auto; padding:0;
+ border:1px solid var(--rule); border-radius:14px; color:var(--ink); background:var(--paper);
+ overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; font:400 16px/1.5 Inter,system-ui,sans-serif
+}
+#studio-review::backdrop {background:#26172080}
+#studio-review header {
+ display:flex; align-items:center; justify-content:space-between; gap:10px;
+ background:white; padding:10px 22px; position:sticky; top:0; z-index:2; border-bottom:1px solid var(--rule)
+}
+#studio-review [role=status] {margin:0;padding:9px 22px;color:var(--accent);background:var(--rose);font-size:14px;position:sticky;top:65px;z-index:1}
+#studio-review h2 {font:600 22px/1.3 Inter,system-ui,sans-serif;margin:0}
+#studio-review h3 {font:600 17px/1.4 Inter,system-ui,sans-serif;margin:18px 0 6px}
+#studio-review #review-entry {padding:20px 24px 32px}
+#studio-review p {margin:6px 0 12px}
+#studio-review .desk-grid {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px}
+#studio-review .desk-grid>div:last-child {padding:0 18px 18px;background:white;border:1px solid var(--rule);border-radius:10px}
+#studio-review .desk-verse {font:400 19px/1.75 Newsreader,Oriya,Hindi,serif;white-space:pre-wrap;max-height:48vh;overflow:auto}
+#studio-review .desk-bio,#studio-review .desk-permission {white-space:pre-line}
+#studio-review :is(.desk-author,.desk-source,.desk-match,.desk-decision p,dd,dt) {font-size:15px;color:var(--muted)}
+#studio-review .desk-match {border-block:1px solid var(--rule);padding-block:10px}
+#studio-review :is(button,select,input:not([type=checkbox]),summary) {min-height:44px}
+#studio-review :is(select,input:not([type=checkbox]),textarea) {display:block;width:100%;min-width:0;max-width:100%;margin:4px 0 12px;font:400 16px/1.5 Inter,system-ui,sans-serif}
+#studio-review [hidden]{display:none!important}
+#studio-review :is(button,summary){cursor:pointer;white-space:normal}
+#studio-review button[type=submit]{background:var(--accent);color:white}
+#studio-review :is(img,figure){display:block;max-width:100%!important;height:auto;margin:10px 0}
+#studio-review .desk-match img{width:128px}
+#studio-review details{border-top:1px solid var(--rule);margin-top:12px}
+#studio-review summary{padding-block:12px;font-weight:600;color:var(--accent)}
+#studio-review dt{font-weight:600}#studio-review dd{margin:0 0 8px}
+#studio-review :focus {scroll-margin-block-start:132px}
+@media(max-width:740px){
+ #studio-review{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+ #studio-review .desk-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ #studio-review #review-entry{padding:16px 16px 36px}
+ #studio-review header{padding-inline:16px}
+ #studio-review .desk-verse{max-height:none}
+ #studio-review h2{font-size:19px}
+}

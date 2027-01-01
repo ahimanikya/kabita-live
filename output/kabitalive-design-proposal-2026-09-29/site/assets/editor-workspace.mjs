@@ -1,3 +1,4 @@
+import {openReview,closeReview} from './editor-review.mjs?v=desk1';
 import {nameIndex,mountIndex,indexLabel} from './name-index.mjs';
 import {chooseMonth,monthlyQuota,poemCount,previousPoets,filterAuthors} from './editor-months.mjs?v=studio-51c';
 import {editImage,showImage} from './editor-image-field.mjs';
@@ -426,19 +427,19 @@ $('header-account').addEventListener('focusout',e=>{
 async function signedIn(who){actor=who;showAccount(cloud.profile?.());loadDirectory(true);$('publication-picker').hidden=false;$('cloud-controls').hidden=false;$('cloud-login').hidden=true;$('header-account').hidden=false;$('cloud-logout').hidden=false;cloudSay('Opening your drafts…');const available=await chooseMonth(cloud,defaults.month);
  availableMonths=available.options;
  await openIssue(available.month,{ask:dirty});if(cloudMonth){$('studio').hidden=false;$('edition-actions').hidden=publishedReadOnly;$('management').hidden=false;$('signin-panel').hidden=true;editionState();cloudSay('');$('find-author').hidden=$('studio-home').hidden=false;showOverview();}}
-async function connect(){try{const response=await fetch('runtime-config.json',{cache:'no-store'});if(!response.ok)throw Error('Workspace configuration unavailable.');const config=await response.json();if(!config.editorWorkspace?.enabled)throw Error('Shared editing is not activated. Please contact the administrator.');cloud=await import('./editor-workspace-service.js?v=pair1');await cloud.prepare(config);$('cloud-login').disabled=false;const who=await cloud.resume?.();if(who)await signedIn(who);else cloudSay('Use your approved editorial Google account.');}catch(err){cloudSay(err.message);}}
+async function connect(){try{const response=await fetch('runtime-config.json',{cache:'no-store'});if(!response.ok)throw Error('Workspace configuration unavailable.');const config=await response.json();if(!config.editorWorkspace?.enabled)throw Error('Shared editing is not activated. Please contact the administrator.');cloud=await import('./editor-workspace-service.js?v=desk1');await cloud.prepare(config);$('cloud-login').disabled=false;const who=await cloud.resume?.();if(who)await signedIn(who);else cloudSay('Use your approved editorial Google account.');}catch(err){cloudSay(err.message);}}
 $('cloud-login').addEventListener('click',()=>operation(async()=>signedIn(await cloud.login())));
 $('cloud-month-form').addEventListener('submit',e=>{e.preventDefault();operation(()=>openIssue($('cloud-month').value));});
 async function saveNow(){try{await saveShared();}catch(e){note(e.message);$('notice').focus();}}
 $('cloud-save').addEventListener('click',saveNow);$('device-save').addEventListener('click',saveNow);
 $('cloud-import').addEventListener('click',()=>operation(async()=>{if(!cloudMonth||cloudMonth!==draft.month)throw Error('Open the intended shared issue first.');const incoming=await cloud.selected(cloudMonth),known=new Set(draft.poems.map(p=>p.id)),added=incoming.filter(p=>!known.has(p.id));if(draft.poems.length+added.length>200)throw Error('Import would exceed 200 entries.');const next=validate({...draft,poems:[...draft.poems,...added]});if(added.length){remember();draft=next;selected=added[0].id;changed();render();}cloudSay(`Added ${added.length} selected poems without overwriting existing entries.`);}));
 $('cloud-history').addEventListener('click',()=>operation(async()=>{if(!cloudMonth)throw Error('Open a shared issue first.');const rows=await cloud.history(cloudMonth);$('cloud-revisions').replaceChildren(...rows.map(r=>node('li',`Revision ${r.revision} · ${r.updatedBy} · ${r.updatedAt||'Time pending'}`)));}));
-function clearPrivateDraft(){availableMonths=[];monthlyKey=defaults.month;$('monthly-switch')?.remove();overviewRequest++;$('issue-statistics').replaceChildren();$('overview-stat-status').textContent='';$('find-author').hidden=$('studio-home').hidden=true;$('author-finder')?.remove();$('studio-overview').hidden=true;document.body.classList.remove('overview-open');publishedReadOnly=false;masterCategories=[];sharedAuthors=[];directoryCursor='';directoryLoaded=false;directoryLoading=false;directoryAttempted=false;authorEditing=null;authorBusy=false;$('publication-picker').hidden=true;resetSubmissionLists();comparison=null;$('my-copy').value='';$('shared-copy').value='';$('studio').hidden=true;$('edition-actions').hidden=true;$('management').hidden=true;$('signin-panel').hidden=false;$('reconcile').hidden=true;$('recovery-list').replaceChildren();unwatch?.();unwatch=null;clearTimeout(saveTimer);epoch++;actor='';closeAccount();$('dashboard-drafts')?.remove();$('account-menu-name').textContent='';$('account-toggle').removeAttribute('aria-label');$('account-name').textContent='';$('account-initials').textContent='';cloudMonth='';cloudRevision=0;conflict=false;pendingRemote=null;replaceDraft(prepared());dirty=false;$('cloud-controls').hidden=true;$('cloud-login').hidden=false;$('cloud-logout').hidden=true;$('header-account').hidden=true;$('cloud-revisions').replaceChildren();$('open').value='';cancelImport();saveState('Sign in to save automatically across devices');note('');}
+function clearPrivateDraft(){closeReview();availableMonths=[];monthlyKey=defaults.month;$('monthly-switch')?.remove();overviewRequest++;$('issue-statistics').replaceChildren();$('overview-stat-status').textContent='';$('find-author').hidden=$('studio-home').hidden=true;$('author-finder')?.remove();$('studio-overview').hidden=true;document.body.classList.remove('overview-open');publishedReadOnly=false;masterCategories=[];sharedAuthors=[];directoryCursor='';directoryLoaded=false;directoryLoading=false;directoryAttempted=false;authorEditing=null;authorBusy=false;$('publication-picker').hidden=true;resetSubmissionLists();comparison=null;$('my-copy').value='';$('shared-copy').value='';$('studio').hidden=true;$('edition-actions').hidden=true;$('management').hidden=true;$('signin-panel').hidden=false;$('reconcile').hidden=true;$('recovery-list').replaceChildren();unwatch?.();unwatch=null;clearTimeout(saveTimer);epoch++;actor='';closeAccount();$('dashboard-drafts')?.remove();$('account-menu-name').textContent='';$('account-toggle').removeAttribute('aria-label');$('account-name').textContent='';$('account-initials').textContent='';cloudMonth='';cloudRevision=0;conflict=false;pendingRemote=null;replaceDraft(prepared());dirty=false;$('cloud-controls').hidden=true;$('cloud-login').hidden=false;$('cloud-logout').hidden=true;$('header-account').hidden=true;$('cloud-revisions').replaceChildren();$('open').value='';cancelImport();saveState('Sign in to save automatically across devices');note('');}
 $('cloud-logout').addEventListener('click',()=>operation(async()=>{if(dirty&&!confirm('Sign out and remove this tab’s unsynced recovery copy? Save or download a backup first if needed.'))return;const signedOut=actor;await cloud.close();try{clearRecovery(sessionStorage,signedOut);}catch{}clearPrivateDraft();await connect();}));
 window.addEventListener('online',()=>{if(dirty)scheduleSave();});
 window.addEventListener('offline',()=>{keepRecovery();saveState(dirty?'Offline · recovery copy kept in this tab':'Offline · last shared revision retained');});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(dirty){keepRecovery();saveShared().catch(()=>{});}}else if(actor&&cloudMonth&&!cloudBusy){cloud.load(cloudMonth).then(s=>{if(s)remoteUpdate(s);}).catch(()=>{});}});
-window.addEventListener('pagehide',()=>{if(dirty)keepRecovery();});
+window.addEventListener('pagehide',()=>{closeReview();if(dirty)keepRecovery();});
 $('submit-review').addEventListener('submit',e=>{e.preventDefault();if(publishedReadOnly||cloudBusy||authorEditing||authorBusy)return;
  if(preview||selected!=='review'){goPage('review');return;}
  if(draft.reviewRequested){preview=true;render();focusPage();return;}
@@ -527,7 +528,23 @@ async function loadSubmissions(stream,reset=false){
   state.ids??=new Set();
   for(const row of rows){if(state.ids.has(row.id))continue;state.ids.add(row.id);
    const li=node('tr'),name=node('td',row.name),title=node('th',row.title);title.scope='row';
-   title.lang=['or','hi','en'].includes(row.language)?row.language:'en';li.append(title,name,node('td',({or:'ଓଡ଼ିଆ',hi:'हिन्दी',en:'English'})[row.language]||row.language||'—'),node('td',({received:'Pending',selected:'Selected',declined:'Rejected',deferred:'Next issue',shortlisted:'Shortlisted'})[row.reviewStatus]||row.reviewStatus||'Pending'));
+   if(stream==='monthly'){
+    const review=button(row.title,()=>openReview({
+     id:row.id,month:draft.month,service:cloud.reviewDesk(),
+     directory:async()=>{
+      const all=[];let cursor;
+      do{
+       const batch=await cloud.authorEntries(cursor);
+       if(ticket!==inboxGeneration||!actor)throw Error('Session changed.');
+       all.push(...batch);cursor=batch.length===25?batch.at(-1).id:null;
+      }while(cursor);
+      return authorDirectory(authors,all,[]);
+     },
+     refresh:()=>{if(ticket===inboxGeneration&&actor)loadSubmissions(stream,true);}
+    }));
+    review.className='review-open';title.replaceChildren(review);
+   }
+   title.lang=['or','hi','en'].includes(row.language)?row.language:'en';li.append(title,name,node('td',({or:'ଓଡ଼ିଆ',hi:'हिन्दी',en:'English'})[row.language]||row.language||'—'),node('td',({received:'Pending',selected:'Selected',declined:'Rejected',deferred:'Next issue',next_issue:'Next issue',shortlisted:'Shortlisted'})[row.reviewStatus]||row.reviewStatus||'Pending'));
    const key=(stream==='anthology'?'anthology-':'submission-')+row.id,added=draft.poems.some(p=>p.id===key),other=stream==='monthly'&&row.reviewStatus==='selected'&&row.issueMonth!==draft.month;
    const add=button(added?'Added':other?'Selected for '+row.issueMonth:row.reviewStatus==='declined'?'Rejected':isAnthology(draft)?'Add to anthology':'Add to this edition',()=>operation(async()=>{
     if(publishedReadOnly||conflict||cloudMonth!==draft.month||(stream==='anthology')!==isAnthology(draft))throw Error('Open the intended editable publication first.');

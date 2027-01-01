@@ -44,7 +44,11 @@ class FutureInitialTests(TestCase):
     def test_january_badges(self):
         import json
         root=Path(__file__).resolve().parents[1]
-        for pid,letters in [(881,'AB'),(882,'SP'),(884,'MS'),(885,'RT'),(886,'SC'),(887,'NI'),(889,'MG'),(894,'SC'),(895,'RB')]:
+        akshaya=json.loads((root/'content/editions/issue-51/poem-881.json').read_text())
+        self.assertTrue((root/'assets/january51/881.webp').is_file())
+        self.assertIn('assets/january51/881.webp',byline_avatar(akshaya,akshaya['author']))
+        self.assertNotIn('881.webp',byline_avatar(dict(akshaya,author='Another poet'),'Another poet'))
+        for pid,letters in [(882,'SP'),(884,'MS'),(885,'RT'),(886,'SC'),(887,'NI'),(889,'MG'),(894,'SC'),(895,'RB')]:
             poem=json.loads((root/f'content/editions/issue-51/poem-{pid}.json').read_text())
             self.assertEqual(byline_initial(poem['author']),letters)
             self.assertIn(f'lang="en">{letters}</span>',byline_avatar(poem,poem['author']))
