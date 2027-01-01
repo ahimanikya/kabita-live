@@ -93,6 +93,6 @@ def apply_press(root, edition, routes, env):
         styles += f'<script defer src="assets/press-{kind}.js?v=1"></script>'
         if kind=='home':
             styles = styles.replace('press-home.js?v=1','press-home.js?v=2')
-            styles += '<link rel="stylesheet" href="assets/press-home.css?v=1">'
+            styles += '<link rel="stylesheet" href="assets/press-home.css?v=2">'
         path.write_text(doc.replace('</head>',styles+'</head>',1))
     print(f'Magazine pages: {len(families)}')

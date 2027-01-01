@@ -67,3 +67,16 @@
   .kl-home #main .ph-spread .ph-intro h1 {margin:7px auto 12px;font-size:clamp(2rem,9.7vw,2.9rem)}
   .kl-home #main .ph-spread .ph-intro p {max-width:30em;margin:auto;font-size:1.075rem}
 }
+
+/* Keep the homepage editors together, with a single column on smaller screens. */
+.site-theme.kl-home .home-editor-grid{grid-template-columns:1fr;gap:28px}
+@media(min-width:960px){
+ .site-theme.kl-home .home-editor-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.3%}
+ .site-theme.kl-home .home-editor{align-items:flex-start;gap:3.8%}
+ .site-theme.kl-home .home-editor-portrait{flex-basis:22%;min-width:0}
+ .site-theme.kl-home .home-editor-portrait img{display:block;width:100%;height:auto;aspect-ratio:7/8.6}
+ .site-theme.kl-home .home-editor>div{min-width:0;overflow-wrap:anywhere}
+ .site-theme.kl-home .home-editor .eyebrow{font-weight:600;line-height:1.4;letter-spacing:.12em;margin-bottom:5px}
+ .site-theme.kl-home .home-editor h3{font:600 clamp(1.25rem,2.03vw,1.5625rem)/1.12 var(--display);letter-spacing:-.033em;margin-bottom:7px}
+ .site-theme.kl-home .home-editor p{line-height:1.48;max-width:none}
+}
